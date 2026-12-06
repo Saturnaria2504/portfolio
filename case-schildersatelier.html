@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marianne’s Schildersatelier · Case study · Alissia Reemeijer</title>
+  <meta name="description" content="Case study: een website voor een kunstschilder in Dordrecht die cursussen wilde gaan geven, getest met echte bezoekers en verbeterd.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,ital,wght@9..40,0,300;9..40,0,400;9..40,0,500;9..40,1,300&family=Instrument+Sans:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      --bg:#f6f9ff; --bg2:#eaf0ff; --fg:#1a2035; --muted:#6b7897; --subtle:#c2cce0;
+      --accent:#7aa4f0; --accent-l:#adc5f8; --accent-s:#e4ecfd; --line:rgba(10,15,30,.09);
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --bg:#07090f; --bg2:#0d1120; --fg:#e8edf8; --muted:#8190ad; --subtle:#1e2840;
+      --accent:#60a5fa; --accent-l:#93c5fd; --accent-s:#1e3a5f; --line:rgba(232,237,248,.09);
+      color-scheme: dark;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body {
+      background:var(--bg); color:var(--fg);
+      font-family:'DM Sans',system-ui,sans-serif; font-size:16px; line-height:1.7;
+      -webkit-font-smoothing:antialiased; overflow-x:hidden;
+      transition:background .4s,color .4s;
+    }
+    a { color:inherit; }
+    img { max-width:100%; display:block; }
+
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:1.2rem 2.5rem; display:flex; justify-content:space-between; align-items:center;
+      backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+      background:color-mix(in srgb,var(--bg) 82%,transparent); border-bottom:1px solid var(--line);
+    }
+    .back { font-size:12px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .back:hover { color:var(--fg); }
+    #theme-btn { background:none; border:none; cursor:pointer; color:var(--muted); font-size:15px; line-height:1; }
+    #theme-btn:hover { color:var(--fg); }
+
+    main { max-width:1100px; margin:0 auto; padding:9rem 2.5rem 6rem; }
+
+    .label { font-size:11px; color:var(--accent); letter-spacing:.12em; text-transform:uppercase; display:flex; align-items:center; gap:.5rem; margin-bottom:1rem; }
+    .label::before { content:''; width:20px; height:1.5px; background:var(--accent); }
+    h1,h2 { font-family:'Instrument Sans',sans-serif; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
+    h1 { font-size:clamp(2.6rem,7vw,5.5rem); margin-bottom:1.5rem; }
+    h2 { font-size:clamp(1.6rem,3.2vw,2.4rem); margin-bottom:1.2rem; }
+    h3 { font-family:'Instrument Sans',sans-serif; font-size:1.05rem; letter-spacing:-.01em; margin-bottom:.4rem; }
+    .lead { font-size:clamp(1.05rem,1.6vw,1.3rem); color:var(--muted); font-weight:300; max-width:46rem; line-height:1.7; }
+
+    .meta { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin:3rem 0 2rem; padding:1.5rem 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .meta dt { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.25rem; }
+    .meta dd { font-size:14px; font-weight:500; }
+
+    .links { display:flex; gap:.8rem; flex-wrap:wrap; margin-bottom:2.5rem; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; border-radius:999px; padding:.65em 1.4em; font-size:13px; font-weight:500; text-decoration:none; transition:transform .25s, box-shadow .25s; }
+    .btn.primary { background:var(--accent); color:#fff; box-shadow:0 4px 20px color-mix(in srgb,var(--accent) 30%,transparent); }
+    .btn.ghost { border:1.5px solid var(--line); color:var(--fg); }
+    .btn:hover { transform:translateY(-2px); }
+
+    .note { background:var(--accent-s); border-left:3px solid var(--accent); border-radius:0 12px 12px 0; padding:1.1rem 1.4rem; font-size:14px; color:var(--fg); max-width:46rem; }
+    :root[data-theme="dark"] .note { color:var(--fg); }
+
+    section { margin-top:6.5rem; display:grid; grid-template-columns:1fr 2fr; gap:4rem; align-items:start; }
+    section > .side { position:sticky; top:7rem; }
+    .num { font-family:'Instrument Sans',sans-serif; font-weight:700; color:var(--accent); font-size:1.3rem; margin-bottom:.4rem; }
+    .body p { color:var(--muted); font-weight:300; font-size:1.02rem; line-height:1.85; }
+    .body p + p, .body p + ul, .body ul + p, .body p + figure, .body figure + p { margin-top:1.1rem; }
+    .body strong { color:var(--fg); font-weight:500; }
+    .body ul { list-style:none; display:grid; gap:.9rem; }
+    .body li { padding-left:1.3rem; position:relative; color:var(--muted); font-weight:300; }
+    .body li::before { content:''; position:absolute; left:0; top:.72em; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+    .body li strong { display:block; }
+
+    figure { margin-top:1.8rem; }
+    figure img { border-radius:14px; border:1px solid var(--line); width:100%; height:auto; }
+    figcaption { font-size:12px; color:var(--muted); margin-top:.6rem; letter-spacing:.02em; }
+    .pair { display:grid; grid-template-columns:1.6fr 1fr; gap:1.2rem; align-items:start; margin-top:1.8rem; }
+    .pair figure { margin-top:0; }
+    .pair .phone img { max-width:260px; margin:0 auto; }
+
+
+    .flow { list-style:none; counter-reset:step; display:grid; gap:.6rem; margin-top:1.8rem; }
+    .flow li { counter-increment:step; position:relative; padding:.8rem 1rem .8rem 3.2rem; border:1px solid var(--line); border-radius:12px; background:var(--bg2); color:var(--fg); font-size:14px; font-weight:400; }
+    .flow li::before { content:counter(step); position:absolute; left:1rem; top:50%; transform:translateY(-50%); width:1.6rem; height:1.6rem; border-radius:50%; background:var(--accent); color:#fff; font-family:'Instrument Sans',sans-serif; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; }
+    .flow li small { display:block; color:var(--muted); font-size:12.5px; margin-top:.15rem; font-weight:300; }
+    .flow li.choice { background:var(--accent-s); border-color:var(--accent-l); }
+    .flow li.exit { background:transparent; border-style:dashed; color:var(--muted); }
+
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity:1; transform:none; }
+
+    footer { max-width:1100px; margin:0 auto; padding:2rem 2.5rem 4rem; border-top:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; font-size:13px; color:var(--muted); }
+    footer a { text-decoration:none; color:var(--accent); }
+
+    @media (max-width:820px) {
+      nav { padding:1rem 1.25rem; }
+      main { padding:7rem 1.25rem 4rem; }
+      .meta { grid-template-columns:1fr 1fr; }
+      section { grid-template-columns:1fr; gap:1rem; margin-top:4.5rem; }
+      section > .side { position:static; }
+      .pair { grid-template-columns:1fr; }
+      footer { padding:2rem 1.25rem 3rem; }
+    }
+    @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="back" href="index.html#projecten">← Terug naar portfolio</a>
+    <button id="theme-btn" aria-label="Thema wisselen">○</button>
+  </nav>
+
+  <main>
+    <header class="reveal">
+      <div class="label">Case study</div>
+      <h1>Marianne’s Schildersatelier,<br>getest en verbeterd.</h1>
+      <p class="lead">Een website voor een kunstschilder in Dordrecht die cursussen wilde gaan geven. Ik bouwde hem samen met Tristan van der Poll, liet echte bezoekers rondkijken en paste de site op drie punten aan.</p>
+
+      <dl class="meta">
+        <div><dt>Type</dt><dd>Klantproject, samen met Tristan van der Poll</dd></div>
+        <div><dt>Mijn rol</dt><dd>Ontwerp, front-end, testen en verbeteren</dd></div>
+        <div><dt>Tools</dt><dd>Astro, CSS, JavaScript, Netlify, FigJam</dd></div>
+        <div><dt>Jaar</dt><dd>2026</dd></div>
+      </dl>
+
+      <div class="links">
+        <a class="btn primary" href="https://mariannes-schildersatelier.nl" target="_blank" rel="noopener">Bekijk de site ↗</a>
+      </div>
+
+      <p class="note"><strong>Let op:</strong> ik heb de site direct in code ontworpen, zonder Figma. De persona en de user flow heb ik achteraf gemaakt om mijn keuzes te toetsen, en de test was informeel: ongeveer tien familieleden die vrij door de site liepen. Wat dat wel en niet aantoont, staat bij “Testen”.</p>
+    </header>
+
+    <section class="reveal">
+      <div class="side"><div class="num">01</div><h2>Aanleiding</h2></div>
+      <div class="body">
+        <p>Marianne is kunstschilder in Dordrecht en wilde beginnen met het geven van cursussen. Daarvoor had ze een website nodig waar bezoekers haar werk kunnen bekijken, het aanbod kunnen vinden en makkelijk contact kunnen opnemen.</p>
+        <p>De toon moest passen bij hoe zij wil lesgeven: <strong>gezellig, zonder drempels</strong>, met ruimte voor wie nog nooit een kwast heeft vastgehouden. Het gaat bij haar niet om perfecte techniek, maar om een fijne middag samen.</p>
+        <figure>
+          <img src="img/schilder-home.jpg" alt="De homepage van Marianne’s Schildersatelier" loading="lazy" onerror="this.closest('figure').hidden=true">
+          <figcaption>De homepage van de site.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="side"><div class="num">02</div><h2>Voor wie</h2></div>
+      <div class="body">
+        <p>De meeste bezoekers van Marianne zijn vrouwen van ongeveer 40 tot 55 jaar, die haar vooral <strong>via via</strong> leren kennen. Op basis daarvan heb ik een persona opgesteld: Karin (52), die nog nooit geschilderd heeft, zich afvraagt of beginners echt welkom zijn en een kennis over Marianne hoort vertellen.</p>
+        <p>Voor Karin is de site geen vindplaats maar een controle: <strong>klopt wat ik gehoord heb, en durf ik me aan te melden?</strong> Daarom moest de site snel vertrouwen wekken en duidelijk maken wat je kunt verwachten.</p>
+        <p>De persona is gebaseerd op wat ik van Marianne’s bezoekers weet, niet op eigen onderzoek.</p>
+        <figure id="flow-figure">
+          <a href="img/schilder-userflow.png" target="_blank" rel="noopener" aria-label="Open de user flow op volledige grootte in een nieuw tabblad"><img src="img/schilder-userflow.png" alt="User flow van Karin: van een tip van een kennis tot het versturen van het contactformulier" loading="lazy" onerror="this.closest('figure').hidden=true;document.getElementById('flow-fallback').hidden=false"></a>
+          <figcaption>De route van Karin door de site, van een tip van een kennis tot het contactformulier. Klik op de afbeelding om hem groter te bekijken.</figcaption>
+        </figure>
+        <div id="flow-fallback" hidden>
+        <ol class="flow" aria-label="User flow van Karin">
+          <li>Hoort via een kennis over Marianne</li>
+          <li>Opent de link of zoekt op Marianne’s naam</li>
+          <li>Home: leest de welkomsttekst
+            <small>Voelt ze zich welkom als beginner? Zo ja, ga naar stap 5.</small></li>
+          <li class="choice">Twijfelt: Over, met materialen en werkwijze, en daarna de galerij
+            <small>Hier leest ze wat ze zelf moet kopen en dat ze geen ervaring nodig heeft.</small></li>
+          <li>Cursussen: bekijkt het aanbod
+            <small>Past het niet? Dan verlaat ze de site.</small></li>
+          <li>Klikt op een knop naar contact</li>
+          <li>Contact: het onderwerp is al ingevuld
+            <small>Ze vult naam en bericht in en verstuurt het formulier.</small></li>
+          <li>Ziet de bevestiging</li>
+        </ol>
+        <p style="font-size:12px;margin-top:.6rem;color:var(--muted)">De route van Karin door de site, van een tip van een kennis tot het contactformulier.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="side"><div class="num">03</div><h2>Ontwerp en bouw</h2></div>
+      <div class="body">
+        <p>Ik deed het ontwerp en nam de meeste front-endbeslissingen. Tristan zorgde ervoor dat het contactformulier werkt en dat de site live kwam.</p>
+        <ul>
+          <li><strong>Warm en rustig.</strong> Een donkerbruine hoofdkleur, zachte beige vlakken en koppen in hoofdletters met een dun lijntje eronder.</li>
+          <li><strong>Werk eerst.</strong> De homepage opent met Marianne’s schilderijen, zodat bezoekers meteen zien wat ze maakt.</li>
+          <li><strong>Eén duidelijke stap.</strong> Vanaf elke pagina leidt een knop naar het aanbod of het contactformulier.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="side"><div class="num">04</div><h2>Testen</h2></div>
+      <div class="body">
+        <p>Ik liet ongeveer tien familieleden <strong>vrij door de site navigeren</strong>, zonder vaste taken, en schreef op wat ze zeiden. Zo kwamen vooral onverwachte dingen naar boven.</p>
+        <p>De beperking: dit meet niet hoe makkelijk iemand een bepaald doel bereikt, zoals contact opnemen. Daarvoor zou ik een tweede ronde doen met een paar vaste taken, bijvoorbeeld “zoek uit of je als beginner mee kunt doen”.</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="side"><div class="num">05</div><h2>Verbeteringen</h2></div>
+      <div class="body">
+        <p>Uit de test kwamen drie punten, die ik alle drie heb doorgevoerd:</p>
+        <ul>
+          <li><strong>De naam in de footer.</strong> Testers verwachtten dat een klik op “Marianne” onderaan hen naar de pagina over haar zou brengen, maar het was geen link. Nu leidt de naam naar de Over-pagina.</li>
+          <li><strong>De materialenlijst.</strong> Op de Over-pagina stond wat Marianne zelf gebruikt: olieverf en natuurlijke penselen. Maar de cursussen werken met acrylverf, en voor een beginner was niet duidelijk wat hij zelf moet kopen. Nu is er een kopje “Materialen &amp; Werkwijze” met drie stappen: wat Marianne zelf gebruikt, wat er in de cursus gebeurt (bewust acryl: toegankelijk en snel droog) en een korte beginnerslijst van primaire kleuren plus wit, een middelgrote platte kwast, een ronde penseel en een stevig doek. De zin “Je hebt geen duur materiaal nodig om te beginnen” moet een veelvoorkomende drempel wegnemen.</li>
+          <li><strong>Het contactformulier.</strong> Wie via een knop naar het formulier gaat, krijgt het onderwerp al ingevuld, bijvoorbeeld “Inschrijven voor updates workshops”. Dat bespaart typwerk, vooral op een telefoon.</li>
+        </ul>
+        <figure>
+          <img src="img/schilder-contact.jpg" alt="Het contactformulier met het onderwerp al ingevuld" loading="lazy" onerror="this.closest('figure').hidden=true">
+          <figcaption>Het contactformulier met het onderwerp al ingevuld.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/schilder-over.jpg" alt="De Over-pagina met het kopje Materialen en Werkwijze" loading="lazy" onerror="this.closest('figure').hidden=true">
+          <figcaption>De Over-pagina met de materialenlijst voor beginners.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="side"><div class="num">06</div><h2>Resultaat</h2></div>
+      <div class="body">
+        <p>De site staat live en Marianne is er erg blij mee. Via het contactformulier kwamen <strong>vier aanmeldingen</strong> binnen voor haar allereerste cursus. De site deed dus wat hij moest doen: haar helpen om te starten met cursussen geven.</p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="side"><div class="num">07</div><h2>Terugblik</h2></div>
+      <div class="body">
+        <p>Wat ik de volgende keer anders zou doen:</p>
+        <ul>
+          <li><strong>Eerder in Figma ontwerpen.</strong> Ik bouwde direct in code en moest daardoor deels gokken wat bij Marianne’s stijl past. Met een prototype had ik haar verschillende richtingen kunnen laten zien vóór het bouwen.</li>
+          <li><strong>Vindbaarheid meenemen vanaf het begin.</strong> De meeste bezoekers komen via via, maar de site is lastig te vinden via Google. Dat beperkt de groei zodra Marianne meer cursisten wil bereiken. Volgende stappen zijn paginatitels en teksten gericht op “schilderles Dordrecht” en een Google Bedrijfsprofiel.</li>
+          <li><strong>Taken meegeven bij het testen.</strong> Vrij rondkijken levert verrassingen op, maar zegt weinig over hoe makkelijk iets lukt.</li>
+        </ul>
+        <p>Nog op mijn lijst: een eigen alt-tekst per schilderij in de grotere weergave, zodat een screenreader beschrijft wat er te zien is.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Alissia Reemeijer</span>
+    <span><a href="index.html#projecten">← Terug naar projecten</a> · <a href="index.html#contact">Contact</a></span>
+  </footer>
+
+  <script>
+    const root = document.documentElement, btn = document.getElementById('theme-btn');
+    function applyTheme(t){ root.setAttribute('data-theme',t); btn.textContent = t==='dark'?'●':'○'; try{localStorage.setItem('theme',t)}catch(e){} }
+    let saved; try{ saved = localStorage.getItem('theme') }catch(e){}
+    applyTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    btn.addEventListener('click',()=>applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+    const obs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target);} }),{threshold:.05});
+    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+  </script>
+</body>
+</html>
