@@ -417,6 +417,7 @@
       gap: 1.5rem;
     }
     .proj-tile-soon { grid-column: 1 / -1; }
+    .proj-card.proj-card--wide { grid-column: 1 / -1; aspect-ratio: 21/9; }
 
     /* ── Live project card ── */
     .proj-card {
@@ -582,6 +583,7 @@
       .proj-grid { grid-template-columns: minmax(0, 1fr); }
       .proj-card-body { padding: 1.2rem 1.25rem; }
       .proj-card { aspect-ratio: 3/2; }
+      .proj-card.proj-card--wide { aspect-ratio: 3/2; }
       #contact { padding: 5rem 1.25rem; }
       footer { flex-direction: column; gap: .3rem; text-align: center; }
       .nav-links { display: none; }
@@ -789,10 +791,32 @@
         </div>
       </div>
 
+      <!-- Live project 03 -->
+      <div class="proj-card proj-card--wide reveal" data-delay="3" data-href="case-loslaten.html"
+           style="--preview: url('preview-loslaten.jpg'); --pos: center">
+        <div class="proj-card-bg"></div>
+        <div class="proj-card-overlay"></div>
+        <div class="proj-card-body">
+          <div class="proj-card-left">
+            <div class="proj-card-num">03</div>
+            <div class="proj-card-name">Loslaten</div>
+            <div class="proj-card-meta">
+              <span class="proj-tag">HTML</span>
+              <span class="proj-tag">CSS</span>
+              <span class="proj-tag">JavaScript</span>
+              <span class="proj-tag">Case study</span>
+            </div>
+          </div>
+          <a href="loslaten.html" target="_blank" class="proj-card-link" onclick="event.stopPropagation()" aria-label="Open de app">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 2M5 2h7v7"/></svg>
+          </a>
+        </div>
+      </div>
+
       <!-- Coming soon strips -->
-      <div class="proj-tile-soon reveal" data-delay="3">
+      <div class="proj-tile-soon reveal" data-delay="4">
         <div class="proj-soon-strip">
-          <div class="proj-soon-num">03</div>
+          <div class="proj-soon-num">04</div>
           <div class="proj-soon-body">
             <div class="proj-soon-name">UI Component library</div>
             <div class="proj-soon-meta">
@@ -807,7 +831,7 @@
 
       <div class="proj-tile-soon reveal" data-delay="4">
         <div class="proj-soon-strip">
-          <div class="proj-soon-num">04</div>
+          <div class="proj-soon-num">05</div>
           <div class="proj-soon-body">
             <div class="proj-soon-name">Interactieve web-app</div>
             <div class="proj-soon-meta">

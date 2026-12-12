@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loslaten</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#e4f6ee;font-family:Quicksand,system-ui,sans-serif;font-weight:500}
+#app{position:relative;width:390px;height:min(844px,calc(100dvh - 32px));overflow:hidden;border-radius:44px;background:linear-gradient(180deg,#63f5a0 0%,#17a07f 24%,#0d6670 48%,#0a3f5e 74%,#082642 100%);color:#fff;box-shadow:0 30px 60px rgba(8,38,66,.3)}
+@media (max-width:500px){#app{width:100%;height:100dvh;border-radius:0}}
+.scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;gap:14px;padding:44px 28px 32px;overflow-y:auto}
+.screen.on{display:flex}
+h1{margin:0;font-size:28px;text-shadow:0 2px 12px rgba(4,30,50,.5)}
+p{margin:0;line-height:1.6;font-size:17px}
+button{font:700 17px Quicksand,system-ui,sans-serif;cursor:pointer;border-radius:30px;flex-shrink:0;min-height:52px}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}
+.main{border:0;background:linear-gradient(160deg,#ffb01f,#ff7a00);color:#14303a;min-height:60px;box-shadow:0 10px 24px rgba(255,122,0,.35)}
+.line{border:2px solid #fff;background:rgba(8,38,66,.5);color:#fff}
+textarea{flex:1;min-height:140px;max-height:320px;resize:none;border:0;border-radius:28px;padding:24px;background:rgba(236,253,246,.95);color:#14303a;font:500 19px/1.6 Quicksand,system-ui,sans-serif}
+#hint{min-height:22px;font-size:15px;text-align:center}
+.card{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 22px;border-radius:26px;background:rgba(236,253,246,.95);color:#14303a;overflow-wrap:anywhere}
+.card span{flex:1;min-width:0;white-space:pre-wrap}
+.card button{border:0;background:#0d6670;color:#fff;font-size:14px;padding:0 16px;min-height:44px}
+.weed{animation:drijf 12s ease-in-out infinite alternate}
+@keyframes drijf{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+.glow{animation:gloed 7s ease-in-out infinite alternate}
+@keyframes gloed{from{opacity:.55}to{opacity:1}}
+.bubble{transform-box:fill-box;transform-origin:center;opacity:0;animation:bel ease-in infinite}
+@keyframes bel{0%{opacity:0;transform:scale(.3)}20%{opacity:.8}85%{opacity:.7;transform:scale(1.3)}100%{opacity:0;transform:scale(1.9)}}
+#swim{position:absolute;left:0;top:0;width:180px;height:320px;pointer-events:none;transition:opacity .8s}
+#app[data-screen="write"] #swim,#app[data-screen="history"] #swim,#app[data-screen="goed"] #swim{opacity:0}
+.pond{position:relative;width:230px;height:230px;flex-shrink:0;align-self:center;border-radius:50%;border:10px solid rgba(213,241,232,.9);overflow:hidden;background:linear-gradient(210deg,#4fe89b,#128f7a 50%,#0a3f5c)}
+.pond svg{display:block;width:100%;height:100%}
+.sum{text-align:center}
+#home{justify-content:flex-end;text-align:center}
+#home h1{font-size:50px}
+.home-note{text-align:left}
+.card{flex-wrap:wrap}.card span{flex-basis:100%}
+.card button.alt{background:#c9eee0;color:#14303a}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:12px;border-radius:26px;background:rgba(236,253,246,.95);color:#14303a;flex-shrink:0}
+.cal small{text-align:center;font-weight:700;color:#4a5c63}
+.cal button{min-height:42px;border:0;border-radius:50%;background:none;color:#14303a;font-size:15px;padding:0;position:relative}
+.cal button.has{background:linear-gradient(210deg,#5cf29a,#17a07f);color:#082642}
+.cal button.has::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:9px;margin-left:-2px;border-radius:50%;background:#ff6a00;transform:rotate(40deg)}
+.cal button.today{box-shadow:inset 0 0 0 2px #ff8a00}
+.cal button.sel{background:linear-gradient(210deg,#12806f,#0a3f5c);color:#fff}
+.month{display:flex;align-items:center;justify-content:space-between;font-weight:700;text-transform:capitalize}
+.month button{width:52px}
+.tag{font-size:13px;font-weight:700;color:#0d6670}
+.scene,#swim{transition:opacity 2s,filter 2s}
+#app[data-weather="zon"] .scene:not(#rain){filter:brightness(1.1) saturate(1.1)}
+#app[data-weather="bewolkt"] .scene:not(#rain),#app[data-weather="bewolkt"] #swim{filter:brightness(.7) saturate(.65)}
+#app[data-weather="regen"] .scene:not(#rain),#app[data-weather="regen"] #swim{filter:brightness(.58) saturate(.7) hue-rotate(14deg)}
+@property --c1{syntax:'<color>';inherits:false;initial-value:#63f5a0}
+@property --c2{syntax:'<color>';inherits:false;initial-value:#17a07f}
+@property --c3{syntax:'<color>';inherits:false;initial-value:#0d6670}
+@property --c4{syntax:'<color>';inherits:false;initial-value:#0a3f5e}
+@property --c5{syntax:'<color>';inherits:false;initial-value:#082642}
+#app{background:linear-gradient(180deg,var(--c1),var(--c2) 24%,var(--c3) 48%,var(--c4) 74%,var(--c5));transition:--c1 2s,--c2 2s,--c3 2s,--c4 2s,--c5 2s}
+#app[data-weather="bewolkt"]{--c1:#5f9c8c;--c2:#2d6a68;--c3:#1c4a56;--c4:#153a4e;--c5:#102c42}
+#app[data-weather="half"]{--c1:#60c99b;--c2:#22877a;--c3:#145b69;--c4:#0d3d58;--c5:#0b2a45}
+#app[data-weather="regen"]{--c1:#4a7f86;--c2:#25565f;--c3:#163a4c;--c4:#102d43;--c5:#0b2036}
+.glow{transition:visibility 2s}
+#app:not([data-weather="zon"]) .glow{visibility:hidden}
+#rain{opacity:0}
+#app[data-weather="regen"] #rain{opacity:1}
+.weather{display:flex;gap:2px;padding:3px;border-radius:30px;background:rgba(8,38,66,.4);flex-shrink:0;align-self:flex-end}
+.weather button{width:36px;height:36px;min-height:36px;padding:8px;border:0;background:none;color:#fff}
+.weather button svg{display:block;width:100%;height:100%}
+.weather button[aria-pressed="true"]{background:#eafff5;color:#14303a}
+#home{padding-top:20px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
+.mood p{font-size:14px;font-weight:700;text-shadow:0 1px 8px rgba(4,30,50,.8)}
+.mood .weather{align-self:center}
+.mood .weather button{width:auto;display:flex;align-items:center;gap:5px;padding:0 11px;font-size:13px}
+.mood .weather button svg{width:18px;height:18px}
+.keuze{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-shrink:0}
+.keuze button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:148px;padding:14px 8px;border-radius:30px}
+.keuze svg{width:54px;height:54px;flex-shrink:0}
+.keuze strong{font-size:17px}.keuze small{font-size:13px}
+.goedknop{border:0;background:#eafff5;color:#14303a;box-shadow:0 10px 24px rgba(4,30,50,.3)}
+#bigLily{animation:bloei 1.4s ease-out both}
+.float{animation:dobber 7s ease-in-out infinite alternate}
+@keyframes dobber{from{transform:translate(-1.2px,-.8px) rotate(-9deg)}to{transform:translate(1.2px,1.2px) rotate(9deg)}}
+.lring{fill:none;stroke:#e6fff4;stroke-width:.8;opacity:0;animation:kring 6s ease-out infinite}
+.lring.late{animation-delay:-3s}
+@keyframes kring{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+#bigLily{overflow:visible}
+#bigLily .petal{animation:open 1.4s cubic-bezier(.3,1.3,.5,1) var(--d) both}
+@keyframes open{from{transform:scale(.15) rotate(-35deg);opacity:0}}
+#garden{overflow:hidden;opacity:0;transition:opacity .8s}
+#app[data-screen="home"] #garden{opacity:1}
+#app[data-weather="bewolkt"] #garden{filter:brightness(.75) saturate(.7)}
+#app[data-weather="regen"] #garden{filter:brightness(.65) saturate(.75)}
+.uitleg{margin-top:-6px;font-size:14px;line-height:1.45;text-align:center;text-shadow:0 1px 8px rgba(4,30,50,.9)}
+.cal button svg{position:absolute;top:1px;right:1px;width:13px;height:13px;padding:1px;border-radius:50%;background:#fff;color:#0a3f5c}
+.dayweer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+@keyframes bloei{from{opacity:0;transform:scale(1.35)}}
+.screen.on{animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#date,#goedDate{min-height:44px;border:0;border-radius:22px;padding:0 16px;background:rgba(236,253,246,.95);color:#14303a;font:700 15px Quicksand,system-ui,sans-serif}
+.datum{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+#sink{overflow:hidden;padding:0}
+#orb{position:absolute;left:32px;right:32px;top:180px;height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;font-size:24px;font-weight:700;line-height:1.5;overflow-wrap:anywhere;text-shadow:0 2px 14px rgba(4,30,50,.8);animation:druppel 1.8s ease-in forwards}
+@keyframes druppel{0%{opacity:0}20%,45%{opacity:1;transform:none}100%{opacity:0;transform:scale(.15);filter:blur(4px)}}
+.word{position:absolute;left:50%;top:320px;font-size:21px;white-space:nowrap;opacity:0;animation:zink 3s ease-out forwards}
+@keyframes zink{0%{opacity:0;transform:translate(-50%,0) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r)) scale(.6);filter:blur(6px)}}
+.wave{position:absolute;left:50%;top:330px;width:300px;height:300px;margin:-150px;border:2px solid #d9fff0;border-radius:50%;opacity:0;animation:golf 2.6s ease-out forwards}
+@keyframes golf{0%{opacity:.9;transform:scale(.05)}100%{opacity:0;transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){.weed,.glow,.float,.lring,.petal{animation:none!important}.bubble{animation:none;opacity:.5}.screen.on,.wave{animation:none}#orb{animation:uit 2s forwards}@keyframes uit{to{opacity:0}}@keyframes zink{50%{opacity:1}to{opacity:0}}}
+#goed textarea{min-height:90px;flex-shrink:0;flex:1 0 90px}
+.card textarea{flex:1 0 100%;min-height:90px;border:2px solid #0d6670;border-radius:18px;padding:12px;background:#fff;font-size:16px}
+.card .acties{display:flex;gap:8px;flex-basis:100%;justify-content:flex-end}
+.card .acties button{background:none;color:#0d6670;text-decoration:underline;padding:0 8px}
+.card .acties button.weg{background:#a3271a;color:#fff;text-decoration:none;padding:0 16px}
+.card .acties button.bewaar{background:#0d6670;color:#fff;text-decoration:none;padding:0 16px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex-shrink:0}
+.card .cats{flex-basis:100%}
+.cats button{min-height:44px;padding:0 2px;border:2px solid #0d6670;background:#eafff5;color:#14303a;font-size:14px}
+.card .cats button{background:#fff;color:#14303a}
+.cats button[aria-pressed="true"],.card .cats button[aria-pressed="true"]{background:#0d6670;border-color:#fff;color:#fff}
+#garden text{fill:#fff;font:700 13px Quicksand,system-ui,sans-serif;paint-order:stroke;stroke:rgba(6,43,63,.65);stroke-width:3px}
+.cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#home{pointer-events:none}
+#home.on > *{pointer-events:auto}
+#app[data-screen="home"] .tik{pointer-events:auto}
+.tik{cursor:pointer}
+.tik:focus-visible{outline:3px solid #ffd84a}
+.filters{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+.filters button{min-height:44px;padding:0 14px;border:0;background:rgba(236,253,246,.95);color:#14303a;font-size:14px}
+.filters button[aria-pressed="true"]{background:#ff8a00}
+#collArt{width:120px;height:120px;flex-shrink:0;align-self:center;overflow:visible}
+#app[data-screen="collection"] #swim{opacity:0}
+#app #garden{transition:opacity .8s,filter 2s}
+#app[data-weather="half"] .scene:not(#rain),#app[data-weather="half"] #swim{filter:brightness(.9) saturate(.88)}
+.mood .weather button{flex-direction:column;justify-content:center;gap:2px;height:48px;min-height:48px;min-width:72px;padding:0 6px;font-size:11px}
+#meaning{font-size:13px;font-weight:500}
+#home h1{font-size:44px}
+#due .card[hidden]{display:none}
+.stil{border:0;background:none;color:#fff;text-decoration:underline;font-size:16px;min-height:48px;animation:later 1s ease 3s both}
+@keyframes later{from{opacity:0;visibility:hidden}}
+.overzicht{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:26px;background:rgba(236,253,246,.95);color:#14303a;flex-shrink:0}
+.overzicht p{text-align:center;font-weight:700;font-size:16px}
+.periode{display:flex;gap:4px;padding:3px;border-radius:30px;background:#cdeee0}
+.periode button{flex:1;min-height:44px;border:0;background:none;color:#14303a;font-size:14px}
+.periode button[aria-pressed="true"]{background:#0d6670;color:#fff}
+.weekrij{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.weekrij div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.weekrij svg{width:24px;height:24px;color:#0d6670}
+.weekrij i{height:24px;font-style:normal;color:#4a5c63}
+.balken{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.balken div{display:grid;grid-template-columns:88px 1fr 20px;align-items:center;gap:8px}
+.balken i{height:10px;border-radius:5px;background:#cdeee0}
+.balken b{display:block;height:100%;border-radius:5px;background:#0d6670}
+.card{position:relative;padding:12px 18px;gap:4px;border-radius:20px}
+.card .tag{padding-right:44px}
+.card button.meer{position:absolute;top:4px;right:6px;width:44px;min-height:44px;padding:0;background:none;color:#0d6670;font-size:22px}
+.card .acties[hidden],.card button.meer[hidden]{display:none}
+.keuze button{min-height:124px}
+.terugblik{display:flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;padding:0 20px;border:0;background:none;color:#fff;font-size:15px}
+.terugblik svg{width:18px;height:18px}
+.kop{display:contents}
+.kop h1{padding-right:60px;flex-shrink:0}
+.kop .naarhuis{position:sticky;top:0;z-index:3;order:-1;align-self:flex-end;flex-shrink:0;margin-bottom:-62px}
+.naarhuis{width:48px;height:48px;min-height:48px;padding:12px;border:0;border-radius:50%;background:#eafff5;color:#14303a;box-shadow:0 6px 18px rgba(4,30,50,.35)}
+.naarhuis svg{display:block;width:100%;height:100%}
+.onder{display:flex;justify-content:center;gap:4px;flex-shrink:0}
+.vis,.turtle{transform-box:fill-box;transform-origin:center;transition:opacity .7s ease,transform .9s ease,visibility .9s}
+.vis{transition-delay:.5s}
+.turtle{opacity:0;visibility:hidden;transform:scale(.6)}
+#app[data-theme="lagune"] .turtle{opacity:1;visibility:visible;transform:none;transition-delay:.5s}
+#app[data-theme="lagune"] .vis{opacity:0;visibility:hidden;transform:scale(.6);transition-delay:0s}
+.keuze svg.turtle{margin-top:-58px}
+.scene path,.scene stop{transition:fill 1.6s,stop-color 1.6s}
+@media (prefers-reduced-motion:reduce){.vis,.turtle{transition:none!important}}
+#app[data-theme="lagune"]{--c1:#ffab7a;--c2:#f4766f;--c3:#8a4d73;--c4:#2c4766;--c5:#152c46}
+#app[data-theme="lagune"][data-weather="half"]{--c1:#e59c85;--c2:#c96d74;--c3:#714872;--c4:#283f60;--c5:#132841}
+#app[data-theme="lagune"][data-weather="bewolkt"]{--c1:#a8909a;--c2:#836a80;--c3:#564869;--c4:#2a3a56;--c5:#14243a}
+#app[data-theme="lagune"][data-weather="regen"]{--c1:#7d7c96;--c2:#5d5a7c;--c3:#413f63;--c4:#233250;--c5:#101f35}
+#app[data-theme="lagune"] .scene [fill="#075a68"]{fill:#7a3554}
+#app[data-theme="lagune"] .scene [fill="#35d996"]{fill:#ff8a66}
+#app[data-theme="lagune"] .scene [fill="#7dffb4"]{fill:#ffc178}
+#app[data-theme="lagune"] .scene [fill="#12907a"]{fill:#2a6f86}
+#app[data-theme="lagune"] #leaf stop:first-child{stop-color:#e0707a}
+#app[data-theme="lagune"] #leaf stop:last-child{stop-color:#3c3a66}
+#app[data-theme="lagune"] #sun stop{stop-color:#ffe0a0}
+#app[data-theme="lagune"] .main{background:linear-gradient(160deg,#ffd166,#f9825a);color:#2a1a33}
+#app[data-theme="lagune"] .pond{background:linear-gradient(200deg,#ffab7a,#c25a72 45%,#2c4766)}
+#app[data-theme="lagune"] .pond [fill="#075a68"]{fill:#7a3554}
+#app[data-theme="lagune"] .pond [fill="#6bffa8"]{fill:#ffc178}
+#done .naarhuis,#bloomed .naarhuis{position:absolute;top:32px;right:28px}
+.cal button{min-height:44px}
+.dayweer{flex-direction:column;align-items:flex-start}
+.dayweer .weather{align-self:stretch;justify-content:space-between}
+.dayweer .weather button{width:48px;height:48px;min-height:48px;padding:12px}
+.kop h1{min-height:48px;display:flex;align-items:center}
+#write .kop .naarhuis,#goed .kop .naarhuis{position:relative}
+#instel{padding:0 14px}
+.laag{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(6,30,48,.65)}
+.laag[hidden]{display:none}
+.blad{display:flex;flex-direction:column;gap:12px;width:100%;max-height:100%;overflow-y:auto;padding:24px;border-radius:30px;background:#eafff5;color:#14303a}
+.blad h2{margin:0;font-size:22px}
+.blad p{font-size:15px;line-height:1.5}
+.stil2{border:0;background:none;color:#0d6670;text-decoration:underline;font-size:15px}
+#laden{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(180deg,var(--l1,#17a07f),#082642);transition:opacity .7s,visibility .7s}
+#laden svg{width:140px;height:140px;overflow:visible}
+#laden p{font-size:30px;font-weight:700}
+#app[data-theme="lagune"] #laden{--l1:#f4766f}
+#laden.weg{opacity:0;visibility:hidden}
+.mood .weather button{padding:0 7px}
+.balkboven{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#terug{min-height:48px;padding:0 18px;font-size:15px;background:rgba(8,38,66,.75)}
+.card.veeg{touch-action:pan-y;transition:transform .5s cubic-bezier(.34,1.8,.5,1),background .2s;user-select:none}
+.card.veeg textarea{user-select:text}
+.card.bijna{background:#ffc9c1}
+#toast{position:absolute;left:20px;right:20px;bottom:20px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 22px;border-radius:30px;background:#14303a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast[hidden],#wisVraag[hidden],#wis[hidden]{display:none}
+#toast button{border:0;background:#eafff5;color:#14303a;min-height:44px;padding:0 18px;font-size:15px}
+#wis{color:#a3271a}
+.wisKnoppen{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+#wisJa{border:0;background:#a3271a;color:#fff;padding:0 18px;font-size:15px;min-height:48px}
+.blad > *{flex-shrink:0}
+#toast:not([hidden]){animation:toastIn .35s cubic-bezier(.34,1.6,.5,1)}
+@keyframes toastIn{from{transform:translateY(140%) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){#toast:not([hidden]){animation:none}}
+#wanneer{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0}
+#wanneer[hidden],#keep[hidden]{display:none}
+#collArt{transition:opacity .9s ease,transform .9s ease}
+#collArt.weg{opacity:0;transform:scale(.6) rotate(-20deg)}
+@media (max-height:620px){#home:has(#due .card:not([hidden])) h1{display:none}}
+#hoelaat{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:8px 8px 8px 18px;border-radius:30px;background:rgba(236,253,246,.95);color:#14303a;font-weight:700}
+#hoelaat[hidden],#moodMore[hidden],#notice[hidden]{display:none}
+#tijd{flex:1;min-width:0;min-height:44px;border:0;border-radius:22px;background:#fff;padding:0 10px;font:inherit;font-size:16px;color:#14303a}
+#zet{border:0;background:#0d6670;color:#fff;min-height:48px;padding:0 18px;font-size:15px}
+#notice{position:absolute;left:14px;right:14px;top:14px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 20px;border-radius:28px;background:#14303a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:meld .55s cubic-bezier(.34,1.5,.5,1)}
+#notice div{display:flex;flex-direction:column;min-width:0}
+#notice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#notice button{border:0;background:#eafff5;color:#14303a;min-height:44px;padding:0 18px;font-size:15px}
+@keyframes meld{from{transform:translateY(-140%);opacity:0}}
+#moodToggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;border:0;background:none;color:inherit;font-weight:700;font-size:16px;text-align:left;padding:0 6px}
+#moodToggle .pijl{font-size:26px;transition:transform .3s}
+#moodToggle[aria-expanded=true] .pijl{transform:rotate(90deg)}
+#moodMore{display:flex;flex-direction:column;gap:10px}
+#history .pond{width:180px;height:180px}
+@media (prefers-reduced-motion:reduce){#notice{animation:none}}
+</style>
+</head>
+<body>
+<main id="app" data-screen="home">
+
+<svg class="scene" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="pad" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dffb0"/><stop offset=".55" stop-color="#22b583"/><stop offset="1" stop-color="#0c6f6c"/></linearGradient>
+    <radialGradient id="petal" cx="0" cy="0" r="24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9a3d"/><stop offset=".45" stop-color="#ffd7b8"/><stop offset="1" stop-color="#fffdf2"/></radialGradient>
+  </defs>
+  <defs><linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6dffaa"/><stop offset="1" stop-color="#0e8a76"/></linearGradient></defs>
+  <path d="M0 0H190C120 70 70 130 84 250C98 370 30 430 0 520Z" fill="#075a68" opacity=".4"/>
+  <path d="M390 0H250C290 90 220 190 280 300C345 420 300 520 390 640Z" fill="#35d996" opacity=".35"/>
+  <path d="M390 0H320C345 90 300 170 345 260C375 320 370 380 390 420Z" fill="#7dffb4" opacity=".45"/>
+  <path d="M0 380C60 470 30 560 110 640C170 700 150 780 190 844H0Z" fill="#12907a" opacity=".35"/>
+  <defs><radialGradient id="sun"><stop offset="0" stop-color="#f4ffd0" stop-opacity=".7"/><stop offset="1" stop-color="#f4ffd0" stop-opacity="0"/></radialGradient></defs>
+  <circle class="glow" cx="320" cy="70" r="230" fill="url(#sun)"/>
+  <g class="weed" fill="url(#leaf)">
+    <path d="M-20 560C45 600 15 690 70 740C110 780 115 820 112 870H-20Z" opacity=".95"/>
+    <path d="M10 870C60 800 0 730 14 660C40 740 140 750 160 870Z" opacity=".6"/>
+    <path d="M60 870C90 810 140 850 190 815C250 775 300 815 345 870Z" opacity=".85"/>
+  </g>
+  <g class="weed" style="animation-delay:-6s" fill="url(#leaf)">
+    <path d="M410 470C335 530 395 630 325 700C280 750 270 810 270 870H410Z" opacity=".9"/>
+    <path d="M235 870C250 770 355 760 362 620C410 720 330 790 370 870Z" opacity=".65"/>
+  </g>
+  <g fill="#e6fff4" fill-opacity=".15" stroke="#e6fff4" stroke-width="1.6"><circle class="bubble" style="animation-delay:-0s;animation-duration:7s" cx="70" cy="380" r="7"/><circle class="bubble" style="animation-delay:-2s;animation-duration:6s" cx="86" cy="356" r="3"/><circle class="bubble" style="animation-delay:-4s;animation-duration:8s" cx="58" cy="342" r="4"/><circle class="bubble" style="animation-delay:-1s;animation-duration:9s" cx="320" cy="300" r="5"/><circle class="bubble" style="animation-delay:-5s;animation-duration:7s" cx="338" cy="322" r="3"/><circle class="bubble" style="animation-delay:-3s;animation-duration:8s" cx="300" cy="590" r="9"/><circle class="bubble" style="animation-delay:-6s;animation-duration:7s" cx="318" cy="566" r="4"/><circle class="bubble" style="animation-delay:-5s;animation-duration:9s" cx="110" cy="640" r="5"/><circle class="bubble" style="animation-delay:-2s;animation-duration:6s" cx="215" cy="430" r="3"/><circle class="bubble" style="animation-delay:-7s;animation-duration:10s" cx="150" cy="110" r="4"/></g>
+  <g id="far" transform="translate(95 180) scale(.3)" opacity=".38"><g class="vis">
+  <g id="farTail">
+    <path fill="url(#veil)" d="M-7-90C-8-125-42-140-36-185C-33-208-14-212-20-236C14-215 8-190 2-170C-4-145 20-135 7-90Z"/>
+    <path fill="url(#veil)" opacity=".75" d="M-5-95C-10-125 8-150 30-163C46-175 48-190 46-204C68-170 48-145 28-134C12-125 8-110 5-95Z"/>
+    <path fill="#fff3a0" opacity=".7" d="M-1-95C-4-135-30-155-22-200C-20-165 8-140 1-95Z"/>
+  </g>
+  <g fill="url(#side)">
+    <path id="far-pl" d="M-14 64C-52 64-80 30-78-22C-66 8-48 18-14 18Z"/><path id="far-pr" d="M14 64C52 64 80 30 78-22C66 8 48 18 14 18Z"/>
+    <path id="far-rl" d="M-3-20C-30-28-44-52-40-80C-31-60-20-54-3-54Z"/><path id="far-rr" d="M3-20C30-28 44-52 40-80C31-60 20-54 3-54Z"/>
+  </g>
+  <path fill="url(#body)" d="M0 144C34 144 46 112 43 68C40 18 12-40 6-96H-6C-12-40-40 18-43 68C-46 112-34 144 0 144Z"/>
+  <path fill="#e8230f" opacity=".35" d="M0 144C34 144 46 112 43 68C40 18 12-40 6-96C14-20 30 40 22 92C18 122 10 138 0 144Z"/>
+  <path fill="#ffd23f" opacity=".55" d="M-8-50C-26-5-38 35-32 80C-24 50-8 20-8-50Z"/>
+  <path fill="#fff6b8" opacity=".9" d="M0-70C7-30 9 20 3 58C1 66-1 66-3 58C-9 20-7-30 0-70Z"/>
+  <ellipse cx="0" cy="82" rx="3.5" ry="9" fill="#fff6b8" opacity=".7"/>
+</g><g class="turtle"><use href="#turtleArt"/></g></g>
+</svg>
+
+<svg id="swim" viewBox="-110 -240 220 390" aria-hidden="true">
+  <defs>
+    <linearGradient id="body" x1="0" y1="-110" x2="0" y2="145" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd23f"/><stop offset=".5" stop-color="#ff8a00"/><stop offset="1" stop-color="#f4240f"/></linearGradient>
+    <linearGradient id="veil" x1="0" y1="-90" x2="0" y2="-230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#e9ff7a" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffd23f" stop-opacity=".45"/></linearGradient>
+  </defs>
+  <g class="vis">
+  <g id="tail">
+    <path fill="url(#veil)" d="M-7-90C-8-125-42-140-36-185C-33-208-14-212-20-236C14-215 8-190 2-170C-4-145 20-135 7-90Z"/>
+    <path fill="url(#veil)" opacity=".75" d="M-5-95C-10-125 8-150 30-163C46-175 48-190 46-204C68-170 48-145 28-134C12-125 8-110 5-95Z"/>
+    <path fill="#fff3a0" opacity=".7" d="M-1-95C-4-135-30-155-22-200C-20-165 8-140 1-95Z"/>
+  </g>
+  <g fill="url(#side)">
+    <path id="pl" d="M-14 64C-52 64-80 30-78-22C-66 8-48 18-14 18Z"/><path id="pr" d="M14 64C52 64 80 30 78-22C66 8 48 18 14 18Z"/>
+    <path id="rl" d="M-3-20C-30-28-44-52-40-80C-31-60-20-54-3-54Z"/><path id="rr" d="M3-20C30-28 44-52 40-80C31-60 20-54 3-54Z"/>
+  </g>
+  <path fill="url(#body)" d="M0 144C34 144 46 112 43 68C40 18 12-40 6-96H-6C-12-40-40 18-43 68C-46 112-34 144 0 144Z"/>
+  <path fill="#e8230f" opacity=".35" d="M0 144C34 144 46 112 43 68C40 18 12-40 6-96C14-20 30 40 22 92C18 122 10 138 0 144Z"/>
+  <path fill="#ffd23f" opacity=".55" d="M-8-50C-26-5-38 35-32 80C-24 50-8 20-8-50Z"/>
+  <path fill="#fff6b8" opacity=".9" d="M0-70C7-30 9 20 3 58C1 66-1 66-3 58C-9 20-7-30 0-70Z"/>
+  <ellipse cx="0" cy="82" rx="3.5" ry="9" fill="#fff6b8" opacity=".7"/>
+</g>
+  <defs><radialGradient id="shell"><stop offset="0" stop-color="#ffd25e"/><stop offset=".55" stop-color="#ff9448"/><stop offset="1" stop-color="#2f9c8a"/></radialGradient><linearGradient id="flipper" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#58c995"/><stop offset="1" stop-color="#167a80"/></linearGradient></defs><g class="turtle"><g id="turtleArt" transform="translate(0 -35)"><path id="tl" class="ml" fill="url(#flipper)" d="M-30 36C-62 46-104 24-108-14C-110-34-90-38-78-24C-64-8-50-2-34 0Z"/><path id="tr" class="mr" fill="url(#flipper)" d="M30 36C62 46 104 24 108-14C110-34 90-38 78-24C64-8 50-2 34 0Z"/><path id="bl" class="" fill="url(#flipper)" d="M-28-38C-52-40-76-62-72-84C-69-100-52-98-44-86C-36-74-26-68-14-62Z"/><path id="br" class="" fill="url(#flipper)" d="M28-38C52-40 76-62 72-84C69-100 52-98 44-86C36-74 26-68 14-62Z"/><path fill="url(#flipper)" d="M-9-60Q-6-86 0-86Q6-86 9-60Z"/><path fill="#6fd39a" d="M-17 55C-24 85-18 112 0 112C18 112 24 85 17 55Z"/><ellipse rx="52" ry="68" fill="url(#shell)" stroke="#ffe3a8" stroke-width="5"/><path fill="none" stroke="#ffe3a8" stroke-width="3.5" stroke-linejoin="round" d="M0-34L25-17V17L0 34L-25 17V-17ZM0-34V-67M25-17L47-30M25 17L47 30M0 34V67M-25 17L-47 30M-25-17L-47-30"/></g></g>
+</svg>
+
+<svg id="garden" class="scene" aria-hidden="true"></svg>
+
+<canvas id="rain" class="scene" aria-hidden="true"></canvas>
+
+<section class="screen on" id="home">
+  <div class="mood"><p id="moodq">Hoe is het weer in je hoofd?</p>
+  <div class="weather" role="group" aria-labelledby="moodq"><button data-weather="zon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Zonnig</span></button><button data-weather="half"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v2M2.5 9h2M4 4.5l1.5 1.5M12 4.5L10.8 6M5.5 11a3.5 3.5 0 0 1 5-4.5M9 20h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 12.500 4 4 0 0 0 9 20Z"/></svg><span>Halfbewolkt</span></button><button data-weather="bewolkt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9Z"/></svg><span>Bewolkt</span></button><button data-weather="regen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5a4.5 4.5 0 0 0 1 9ZM8 17l-1 4M13 17l-1 4M18 17l-1 4"/></svg><span>Regen</span></button></div><p id="meaning" role="status"></p></div>
+  <div id="due" class="home-note" style="margin-bottom:auto;display:flex;flex-direction:column;gap:10px"></div>
+  <h1>Loslaten</h1>
+  <div class="keuze">
+    <button class="main" data-go="write">
+      <svg class="vis" viewBox="-80 -240 160 390" aria-hidden="true"><path transform="rotate(25)" fill="#14303a" d="M0 144C34 144 46 112 43 68C40 18 12-40 6-90C14-130 40-160 30-225C5-190-10-190-35-220C-35-155-12-130-6-90C-12-40-40 18-43 68C-46 112-34 144 0 144Z"/></svg>
+      <svg class="turtle" viewBox="-115 -145 230 260" aria-hidden="true"><use href="#turtleArt"/></svg>
+      <strong>Iets loslaten</strong><small>Wat in je hoofd zit</small>
+    </button>
+    <button class="goedknop" data-go="goed">
+      <svg id="homeLily" viewBox="-32 -32 64 64" aria-hidden="true"></svg>
+      <strong>Iets goeds</strong><small>Wat je wilt bewaren</small>
+    </button>
+  </div>
+  <div class="onder"><button class="terugblik" data-go="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Terugblik</button><button class="terugblik" id="instel" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button></div>
+</section>
+
+<section class="screen" id="write">
+  <div class="kop"><h1>Wat houdt je bezig?</h1><button class="naarhuis" data-go="home" aria-label="Naar het startscherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button></div>
+  <label class="datum">Datum <input type="date" id="date"></label>
+  <textarea id="text" maxlength="600" aria-label="Wat houdt je bezig?" placeholder="Typ het hier..."></textarea>
+  <div id="hint" role="status"></div>
+  <button class="main" id="release">Laat los</button>
+  <p class="uitleg">Je hoeft er niets meer mee.</p>
+  <button class="line" id="keep" aria-expanded="false">Parkeer voor later</button>
+  <div id="wanneer" role="group" aria-label="Wanneer" hidden><button class="line" id="straks">Later vandaag</button><button class="line" id="morgen">Morgen</button></div>
+  <div id="hoelaat" hidden><label for="tijd">Hoe laat?</label><input type="time" id="tijd"><button id="zet">Zet klaar</button></div>
+  <p class="uitleg">Je moet er nog iets mee. Het komt op je startscherm te staan.</p>
+</section>
+
+<section class="screen" id="goed">
+  <div class="kop"><h1>Wat ging goed?</h1><button class="naarhuis" data-go="home" aria-label="Naar het startscherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button></div>
+  <p>Dit blijft bewaard als waterlelie in je vijver.</p>
+  <label class="datum">Datum <input type="date" id="goedDate"></label>
+  <textarea id="goedArea" maxlength="140" aria-label="Wat ging goed?" placeholder="Iets kleins is genoeg"></textarea>
+  <div><p class="uitleg" style="margin:0 0 8px">Waar hoort het bij? Elke soort heeft een eigen lelie.</p><div class="cats" id="goedCats" role="group" aria-label="Categorie"></div></div>
+  <div id="goedHint" role="status" style="min-height:22px;text-align:center"></div>
+  <button class="main" id="goedSave">Bewaar als waterlelie</button>
+</section>
+
+<section class="screen" id="bloomed" style="align-items:center;justify-content:flex-end;text-align:center">
+  <div class="kop"><button class="naarhuis" data-go="home" aria-label="Naar het startscherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button></div>
+  <svg id="bigLily" viewBox="-32 -32 64 64" aria-hidden="true" style="width:180px;height:180px;flex-shrink:0;margin-top:auto"></svg>
+  <h1>Mooi, die bewaar je</h1>
+  <p id="groei" style="margin-bottom:auto"></p>
+  <button class="main" data-go="history" style="align-self:stretch">Bekijk je vijver</button>
+</section>
+
+<section class="screen" id="collection">
+  <div class="balkboven"><button class="line" id="terug"><span aria-hidden="true">&lsaquo; </span><span>Terugblik</span></button><button class="naarhuis" data-go="home" aria-label="Naar het startscherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button></div>
+  <h1 id="collTitle"></h1>
+  <svg id="collArt" viewBox="-32 -32 64 64" aria-hidden="true"></svg>
+  <p id="collInfo"></p>
+  <div class="filters" id="filters" role="group" aria-label="Categorie"></div>
+  <div id="coll" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section class="screen" id="sink"><div id="words" aria-live="polite"></div></section>
+
+<section class="screen" id="done" style="justify-content:flex-end;text-align:center">
+  <div class="kop"><button class="naarhuis" data-go="home" aria-label="Naar het startscherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button></div>
+  <h1 id="doneTitle" style="margin-top:auto"></h1>
+  <p>Rust maar lekker uit.</p>
+  <button class="stil" id="nudge" style="margin-bottom:auto">Wil je nog iets goeds bewaren?</button>
+</section>
+
+<section class="screen" id="history">
+  <div class="kop"><h1>Terugblik</h1><button class="naarhuis" data-go="home" aria-label="Naar het startscherm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button></div>
+  <div class="pond"><svg id="pond" viewBox="0 0 210 210" role="group"></svg></div>
+  <p class="sum" id="sum"></p>
+  <p class="uitleg"><span id="dier">Visje</span>: iets wat je losliet. Waterlelie: iets wat goed ging.</p>
+  <div class="month"><button class="line" id="prev" aria-label="Vorige maand">&lsaquo;</button><span id="monthName"></span><button class="line" id="next" aria-label="Volgende maand">&rsaquo;</button></div>
+  <div class="cal" id="cal"></div>
+  <div id="day" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="overzicht">
+    <button id="moodToggle" aria-expanded="false" aria-controls="moodMore"><span id="moodSum"></span><span class="pijl" aria-hidden="true">&rsaquo;</span></button>
+    <div id="moodMore" hidden>
+    <div class="periode" role="group" aria-label="Periode"><button data-period="week">Week</button><button data-period="maand">Maand</button></div>
+    <div id="moodView"></div>
+    </div>
+  </div>
+  <button class="line" data-go="collection">Alle goede dingen</button>
+</section>
+<div class="laag" id="info" hidden>
+  <div class="blad" role="dialog" aria-modal="true" aria-labelledby="infoTitel">
+    <h2 id="infoTitel">Welkom bij Loslaten</h2>
+    <p><strong>Iets loslaten:</strong> schrijf wat in je hoofd zit en zie het in het water verdwijnen.</p>
+    <p><strong>Iets goeds:</strong> elk goed ding laat een waterlelie groeien. Na drie keer staat hij in bloei.</p>
+    <p><strong>Tik op een lelie</strong> om te lezen wat erin zit.</p>
+    <p><strong>Het weer</strong> bovenaan laat zien hoe je je voelt.</p>
+    <p><strong>Terugblik</strong> onderaan het startscherm: kies een dag in de kalender om te zien wat je losliet en bewaarde. Daaronder zie je hoe je je per week of maand voelde.</p>
+    <button class="main" id="infoKlaar">Ik snap het</button>
+  </div>
+</div>
+<div class="laag" id="menu" hidden>
+  <div class="blad" role="dialog" aria-modal="true" aria-labelledby="menuTitel">
+    <h2 id="menuTitel">Instellingen</h2>
+    <p id="themaLabel">Thema</p>
+    <div class="periode" role="group" aria-labelledby="themaLabel"><button data-thema="vijver">Vijver</button><button data-thema="lagune">Lagune</button></div>
+    <p id="taalLabel">Taal</p>
+    <div class="periode" role="group" aria-labelledby="taalLabel"><button data-taal="nl" lang="nl">Nederlands</button><button data-taal="en" lang="en">English</button></div>
+    <p id="tempoLabel">Tempo van loslaten</p>
+    <div class="periode" role="group" aria-labelledby="tempoLabel"><button data-tempo="rustig">Rustig</button><button data-tempo="kort">Kort</button></div>
+    <p id="geluidLabel">Geluid</p>
+    <div class="periode" role="group" aria-labelledby="geluidLabel"><button data-geluid="uit">Uit</button><button data-geluid="aan">Aan</button></div>
+    <button class="stil2" id="wis">Alles wissen</button>
+    <div id="wisVraag" hidden>
+      <p>Al je gedachten, lelies en stemmingen worden gewist. Dit kun je niet terugdraaien.</p>
+      <div class="wisKnoppen"><button class="stil2" id="wisNee">Toch niet</button><button id="wisJa">Ja, wis alles</button></div>
+    </div>
+    <button class="stil2" id="uitlegWeer">Uitleg opnieuw bekijken</button>
+    <button class="main" id="menuKlaar">Klaar</button>
+  </div>
+</div>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="undo"></button></div>
+<div id="notice" role="alert" hidden><div><b id="noticeTitle"></b><span id="noticeText"></span></div><button id="noticeOpen">Bekijk</button></div>
+<div id="laden" role="status">
+  <svg viewBox="-32 -32 64 64" aria-hidden="true" id="laadLelie"></svg>
+  <p>Loslaten</p>
+</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let soundReady = false;
+// Dutch is the source text, English is looked up
+const EN = {"onderaan het startscherm: kies een dag in de kalender om te zien wat je losliet en bewaarde. Daaronder zie je hoe je je per week of maand voelde.":"at the bottom of the home screen: pick a day in the calendar to see what you let go and kept. Below it you see how you felt per week or month.","Hoe laat?":"What time?","Zet klaar":"Set","Kies een tijd later vandaag.":"Pick a time later today.","Geparkeerd tot {x}":"Saved until {x}","Het is tijd":"It is time","Om {x}":"At {x}","Bekijk":"View","Parkeer voor later":"Save for later","Later vandaag":"Later today","Morgen":"Tomorrow","Wanneer":"When","Geparkeerd voor later vandaag":"Saved for later today","Deze lelie is nu leeg.":"This lily is now empty.","Verwijderd":"Deleted","Ongedaan maken":"Undo","Geluid":"Sound","Uit":"Off","Aan":"On","Alles wissen":"Delete everything","Al je gedachten, lelies en stemmingen worden gewist. Dit kun je niet terugdraaien.":"All your thoughts, lilies and moods will be deleted. This cannot be undone.","Ja, wis alles":"Yes, delete all","Alles is gewist":"Everything is deleted","Hoe is het weer in je hoofd?": "What's the weather in your head?", "Zonnig": "Sunny", "Halfbewolkt": "Partly", "Bewolkt": "Cloudy", "Regen": "Rain", "Het gaat goed": "I'm doing well", "Het gaat wel oké": "I'm doing okay", "Het is wat zwaar": "It feels a bit heavy", "Het gaat niet goed": "I'm not doing well", "Loslaten": "Let Go", "Iets loslaten": "Let it go", "Wat in je hoofd zit": "What's on your mind", "Iets goeds": "Something good", "Wat je wilt bewaren": "What you want to keep", "Terugblik": "Look back", "Instellingen": "Settings", "Naar het startscherm": "Go to home screen", "Wat houdt je bezig?": "What's on your mind?", "Datum": "Date", "Typ het hier...": "Type it here...", "Laat los": "Let go", "Je hoeft er niets meer mee.": "Nothing more to do with it.", "Parkeer tot morgen": "Park until tomorrow", "Je moet er nog iets mee. Het komt op je startscherm te staan.": "Still something to do. It will show on your home screen.", "Wat ging goed?": "What went well?", "Dit blijft bewaard als waterlelie in je vijver.": "This is kept as a water lily in your pond.", "Iets kleins is genoeg": "Something small is enough", "Waar hoort het bij? Elke soort heeft een eigen lelie.": "Where does it belong? Each kind has its own lily.", "Categorie": "Category", "Bewaar als waterlelie": "Keep as water lily", "Mooi, die bewaar je": "Lovely, that's one to keep", "Bekijk je vijver": "See your pond", "Rust maar lekker uit.": "Take a good rest.", "Wil je nog iets goeds bewaren?": "Want to keep something good?", "Visje": "Fish", "Schildpad": "Turtle", ": iets wat je losliet. Waterlelie: iets wat goed ging.": ": something you let go. Water lily: something that went well.", "Vorige maand": "Previous month", "Volgende maand": "Next month", "Periode": "Period", "Week": "Week", "Maand": "Month", "Alle goede dingen": "All good things", "Welkom bij Loslaten": "Welcome to Let Go", "Iets loslaten:": "Let something go:", "schrijf wat in je hoofd zit en zie het in het water verdwijnen.": "write what is on your mind and watch it vanish into the water.", "Iets goeds:": "Something good:", "elk goed ding laat een waterlelie groeien. Na drie keer staat hij in bloei.": "each good thing grows a water lily. After three it blooms.", "Tik op een lelie": "Tap a lily", "om te lezen wat erin zit.": "to read what is inside.", "Het weer": "The weather", "bovenaan laat zien hoe je je voelt.": "at the top shows how you feel.", "Ik snap het": "Got it", "Thema": "Theme", "Vijver": "Pond", "Lagune": "Lagoon", "Taal": "Language", "Tempo van loslaten": "Letting go speed", "Rustig": "Calm", "Kort": "Short", "Uitleg opnieuw bekijken": "Show the intro again", "Klaar": "Done", "Losgelaten": "Let go", "Geparkeerd": "Parked", "Gedaan": "Done", "Morgen weer": "Tomorrow again", " (voorbeeld)": " (example)", "Buiten": "Outdoors", "Mensen": "People", "Rust": "Calm", "Trots": "Proud", "Overig": "Other", "Alles": "All", "een nieuw blad": "a new leaf", "een knopje": "a bud", "in bloei": "in bloom", "Bekijk lelie {x}": "View lily {x}", "Lelie {x}": "Lily {x}", "Mijn goede dingen": "My good things", "In volle bloei.": "In full bloom.", "Nog {n} tot volle bloei.": "{n} more until full bloom.", "{n} goed ding": "{n} good thing", "{n} goede dingen": "{n} good things", "Hier staat nog niets.": "Nothing here yet.", "Tekst aanpassen": "Edit text", "Aanpassen": "Edit", "Annuleren": "Cancel", "Opslaan": "Save", "Verwijderen": "Delete", "Toch niet": "Keep it", "Ja, verwijder": "Yes, delete", "Opties": "Options", "Deze week": "This week", "Die week": "That week", "{x}: nog geen stemming ingevuld.": "{x}: no mood filled in yet.", "{x}: wisselend.": "{x}: mixed.", "{x}: vooral {y}.": "{x}: mostly {y}.", "niet ingevuld": "not filled in", "{n} geparkeerd: bekijk": "{n} parked: view", "{x}, {n} gedachten": "{x}, {n} thoughts", "{n} keer losgelaten en {m} lelies deze maand": "This month: {n} let go, {m} lilies", "{n} keer losgelaten, {m} waterlelie deze maand": "This month: {n} let go, {m} water lily", "{n} keer losgelaten, {m} waterlelies deze maand": "This month: {n} let go, {m} water lilies", "In je hoofd: {x}": "In your head: {x}", "Hoe was je hoofd?": "How was your head?", "Niets op deze dag.": "Nothing on this day.", "Vul met voorbeelden": "Fill with examples", "Typ eerst iets.": "Type something first.", "Kies waar het bij hoort.": "Choose where it belongs.", "Het is losgelaten": "It's been let go", "Geparkeerd tot morgen": "Parked until tomorrow", "{x}: je begint een nieuwe lelie. Nog twee keer en hij bloeit.": "{x}: you start a new lily. Two more and it blooms.", "{x}: een nieuw blad. Nog twee keer en hij bloeit.": "{x}: a new leaf. Two more and it blooms.", "{x}: er komt een knopje. Nog één keer en je lelie bloeit.": "{x}: a bud is coming. One more and your lily blooms.", "{x}: je lelie staat in volle bloei!": "{x}: your lily is in full bloom!", "Ik ben bang dat de presentatie niet goed ging": "I'm afraid the presentation did not go well", "Huisbaas mailen over de verwarming": "Email the landlord about the heating", "Te veel op mijn bord deze week": "Too much on my plate this week", "Tandarts bellen": "Call the dentist", "Lekker gewandeld": "Had a nice walk", "Een vriendin gebeld": "Called a friend", "Goed geslapen": "Slept well"};
+let lang = 'nl';
+try { if (localStorage.getItem('loslaten-taal') === 'en') lang = 'en'; } catch (e) {}
+const t = (text, vars = {}) => (lang === 'en' && EN[text] !== undefined ? EN[text] : text).replace(/\{(\w)\}/g, (_, k) => vars[k]);
+const locale = () => lang === 'en' ? 'en-GB' : 'nl-NL';
+// the fixed texts on the page, remembered in Dutch before anything user-made is added
+const fixed = [];
+const walker = document.createTreeWalker($('#app'), NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) {
+  const node = walker.currentNode, text = node.textContent.trim();
+  if (EN[text] || EN[node.textContent.trimEnd()]) fixed.push([node, node.textContent]);
+}
+const attrs = [];
+document.querySelectorAll('#app [aria-label], #app [placeholder]').forEach(e => ['aria-label','placeholder'].forEach(a => { if (EN[e.getAttribute(a)]) attrs.push([e, a, e.getAttribute(a)]); }));
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = t('Loslaten');
+  fixed.forEach(([node, nl]) => { const core = EN[nl.trim()] ? nl.trim() : nl.trimEnd(); node.textContent = nl.replace(core, t(core)); });
+  attrs.forEach(([e, a, nl]) => e.setAttribute(a, t(nl)));
+}
+const key = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+const shift = n => { const d = new Date(); d.setDate(d.getDate()+n); return key(d); };
+const nice = k => new Date(k+'T12:00').toLocaleDateString(locale(), {weekday:'long', day:'numeric', month:'long'});
+const labels = {los:'Losgelaten', open:'Geparkeerd', klaar:'Gedaan'};
+let items = [];
+const isDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+const isEntry = x => x && typeof x.text === 'string' && isDate(x.date);
+try { const s = JSON.parse(localStorage.getItem('loslaten2')); if (Array.isArray(s)) items = s.filter(x => isEntry(x) && ['los','open','klaar'].includes(x.state)); } catch (e) {}
+const store = () => { try { localStorage.setItem('loslaten2', JSON.stringify(items.filter(i => !i.demo))); } catch (e) {} };
+let view = new Date(), selected = shift(0);
+let lilies = [], demoLilies = [], lastDate = shift(0);
+try { const l = JSON.parse(localStorage.getItem('loslaten-lelies')); if (Array.isArray(l)) lilies = l.filter(isEntry); } catch (e) {}
+const allLilies = () => lilies.concat(demoLilies);
+const petals = (n, len, wide, start, delay) => Array.from({length: n}, (_, i) => '<g transform="rotate(' + (i * 360 / n + start) + ')"><path class="petal" style="--d:' + (delay + i * .05) + 's" fill="url(#petal)" stroke="#f7a978" stroke-width=".35" d="M0 0C-' + wide + ' -' + len * .3 + ' -' + wide * .8 + ' -' + len * .72 + ' 0 -' + len + 'C' + wide * .8 + ' -' + len * .72 + ' ' + wide + ' -' + len * .3 + ' 0 0Z"/></g>').join('');
+// stage 1: only the leaf, 2: a small bud, 3: in full bloom
+const lilyArt = stage => '<circle class="lring" r="27"/><circle class="lring late" r="27"/>'
+  + '<g class="float"><path fill="#062b3f" opacity=".28" transform="translate(-4 6)" d="M0 0L17-22C8-29-12-31-23-18C-33-5-29 18-12 25C6 33 27 22 29 3C30-3 29-8 27-11Z"/>'
+  + '<path fill="url(#pad)" d="M0 0L17-22C8-29-12-31-23-18C-33-5-29 18-12 25C6 33 27 22 29 3C30-3 29-8 27-11Z"/>'
+  + '<path fill="none" stroke="#c9ffd9" stroke-width=".8" stroke-linecap="round" opacity=".55" d="M0 0Q-14-6-22-12M0 0Q-16 6-24 11M0 0Q-6 15-9 23M0 0Q10 14 15 23M0 0Q16 3 26 6"/>'
+  + (stage >= 3 ? petals(8, 22, 7, 8, .2) + petals(7, 16, 6, 30, .55) + petals(5, 10, 4, 5, .9)
+  + '<g fill="#ffb01f"><circle r="3.4"/><circle cx="-2" cy="-2.5" r="1.3"/><circle cx="2.8" cy="-1" r="1.3"/><circle cx="1" cy="3" r="1.3"/></g>' : '')
+  + (stage === 2 ? petals(6, 11, 4.5, 15, .3) + petals(4, 7, 3, 0, .6) : '')
+  + '</g>';
+const lily = lilyArt(3);
+const cats = ['Buiten','Mensen','Rust','Trots','Overig'];
+const catOf = l => cats.includes(l.cat) ? l.cat : 'Overig';
+const stageOf = n => Math.min(n, 3);
+// a lily holds three good things; each entry remembers its own lily, so nothing moves when another one is removed
+function place(entry) {
+  const taken = {};
+  allLilies().forEach(l => { if (l !== entry && l.lily && catOf(l) === catOf(entry)) taken[l.lily] = (taken[l.lily] || 0) + 1; });
+  let nr = 1;
+  while (taken[nr] >= 3) nr++;
+  entry.lily = nr;
+}
+const placeNew = () => allLilies().forEach(l => { if (!Number.isInteger(l.lily) || l.lily < 1) place(l); });
+const saveLilies = () => { try { localStorage.setItem('loslaten-lelies', JSON.stringify(lilies)); } catch (e) {} };
+function lilyGroups() {
+  const all = allLilies(), groups = new Map();
+  all.forEach((l, at) => {
+    const cat = catOf(l), id = cat + l.lily;
+    if (!groups.has(id)) groups.set(id, {cat, nr: l.lily, entries: [], at});
+    groups.get(id).entries.push(l);
+  });
+  return [...groups.values()].map(g => ({...g, stage: stageOf(g.entries.length)})).sort((a, b) => a.at - b.at);
+}
+const groupOf = l => lilyGroups().find(g => g.entries.includes(l));
+const lilyName = g => t(g.cat) + (g.nr > 1 ? ' ' + g.nr : '');
+function chips(box, current, onPick) {
+  box.textContent = '';
+  cats.forEach(cat => {
+    const b = el('button','',t(cat)); b.type = 'button';
+    b.setAttribute('aria-pressed', cat === current);
+    b.onclick = () => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); onPick(cat); };
+    box.append(b);
+  });
+}
+let goedCat = '';
+const stageName = ['', 'een nieuw blad', 'een knopje', 'in bloei'];
+let wx = {}, demoWx = {};
+try { wx = Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('loslaten-dagen')) || {}).filter(([d, m]) => isDate(d) && ['zon','half','bewolkt','regen'].includes(m))); } catch (e) {}
+const meaning = {zon:'Het gaat goed', half:'Het gaat wel oké', bewolkt:'Het is wat zwaar', regen:'Het gaat niet goed'};
+const names = {zon:'Zonnig', half:'Halfbewolkt', bewolkt:'Bewolkt', regen:'Regen'};
+const weatherOf = k => wx[k] || demoWx[k];
+const icon = k => document.querySelector('.weather [data-weather="' + k + '"] svg').cloneNode(true);
+function setDay(k, kind) {
+  wx[k] = kind;
+  try { localStorage.setItem('loslaten-dagen', JSON.stringify(wx)); } catch (e) {}
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function card(it, withTag) {
+  const c = el('div','card');
+  if (withTag) c.append(el('div','tag', t(labels[it.state]) + (it.demo ? t(' (voorbeeld)') : '')));
+  c.append(el('span','',it.text));
+  if (it.state === 'open' && it.time && it.due === shift(0)) c.append(el('div','tag', t('Om {x}', {x: it.time})));
+  if (it.state === 'open') [['Gedaan','klaar',''],['Laat los','los','alt'],['Morgen weer','open','alt']].forEach(([name,state,cls]) => {
+    const b = el('button',cls,t(name));
+    b.onclick = () => {
+      const from = $('#app').dataset.screen;
+      it.state = state; if (state === 'open') { it.due = shift(1); delete it.time; delete it.told; } store();
+      if (state !== 'los') { render(); return; }
+      dueOpen = false; lastDate = it.date;
+      sink(it.text, () => from === 'history' ? go('history', true) : finish('Het is losgelaten'));
+    };
+    c.append(b);
+  });
+  return c;
+}
+let pondCount = '';
+const spots = [[58,62,.8],[150,148,.9],[152,58,.65],[62,154,.7],[105,172,.6],[40,108,.55],[172,104,.6],[105,34,.55],[105,105,.75]];
+// kept to the sides, clear of the title and buttons
+const places = [[.15,.26],[.84,.23],[.14,.45],[.85,.43]];
+let gardenState = '';
+function drawGarden() {
+  const list = lilyGroups().slice(-places.length);
+  const state = lang + list.map(g => lilyName(g) + g.stage).join('|');
+  if (state === gardenState) return;
+  gardenState = state;
+  const size = 1.6;
+  $('#garden').innerHTML = list.map((g, i) => '<svg x="' + places[i][0] * 100 + '%" y="' + places[i][1] * 100 + '%" overflow="visible"><g class="tik" role="button" tabindex="0" data-cat="' + g.cat + '" data-nr="' + g.nr + '" aria-label="' + t('Bekijk lelie {x}', {x: lilyName(g)}) + '"><g transform="scale(' + (size - i % 3 * .14) + ')"><circle r="30" fill="transparent"/>'
+    + lilyArt(g.stage).replace('class="float"', 'class="float" style="animation-delay:-' + i * 2 + 's"') + '</g><text y="' + (size * 30 + 14) + '" text-anchor="middle">' + lilyName(g) + '</text></g></svg>').join('');
+}
+// the collection of good things, all of them or one lily
+let shown = {cat: '', nr: 0};
+function drawCollection() {
+  const filters = $('#filters'); filters.textContent = '';
+  ['', ...cats].forEach(cat => {
+    const b = el('button','',t(cat || 'Alles')); b.type = 'button';
+    b.setAttribute('aria-pressed', cat === shown.cat);
+    b.onclick = () => { shown = {cat, nr: 0}; drawCollection(); };
+    filters.append(b);
+  });
+  const one = shown.nr && lilyGroups().find(g => g.cat === shown.cat && g.nr === shown.nr);
+  const empty = shown.nr && !one;
+  const list = (one ? one.entries : empty ? [] : allLilies().filter(l => !shown.cat || catOf(l) === shown.cat)).slice().sort((a, b) => b.date.localeCompare(a.date));
+  $('#collTitle').textContent = shown.nr ? t('Lelie {x}', {x: lilyName(one || shown)}) : t(shown.cat || 'Mijn goede dingen');
+  $('#collInfo').textContent = one ? (one.stage === 3 ? t('In volle bloei.') : t('Nog {n} tot volle bloei.', {n: 3 - one.stage}))
+    : empty ? t('Deze lelie is nu leeg.') : t(list.length === 1 ? '{n} goed ding' : '{n} goede dingen', {n: list.length});
+  if (one) $('#collArt').innerHTML = lilyArt(one.stage);
+  $('#collArt').style.display = shown.nr ? 'block' : 'none';
+  $('#collArt').classList.toggle('weg', !!empty);
+  const box = $('#coll'); box.textContent = '';
+  list.forEach(l => {
+    const c = el('div','card');
+    c.append(el('div','tag', new Date(l.date + 'T12:00').toLocaleDateString(locale(), {day:'numeric', month:'short'}) + ' · ' + t(catOf(l)) + (l.demo ? t(' (voorbeeld)') : '')), el('span','',l.text));
+    box.append(editable(c, l, true));
+  });
+  if (!list.length && !empty) box.append(el('p','',t('Hier staat nog niets.')));
+}
+function openLily(e) {
+  const g = e.target.closest('.tik');
+  if (!g || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  shown = {cat: g.dataset.cat, nr: Number(g.dataset.nr)};
+  go('collection');
+}
+['click','keydown'].forEach(type => ['#garden','#pond'].forEach(id => $(id).addEventListener(type, openLily)));
+let undoTimer = 0, undo = null;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the card's full size, and the same card squeezed to nothing (-10px swallows the list gap)
+function sizes(card) {
+  const cs = getComputedStyle(card);
+  return [{height: card.offsetHeight + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom},
+          {height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '-10px'}];
+}
+async function remove(it, isLily, card) {
+  const list = isLily ? (it.demo ? demoLilies : lilies) : items;
+  const at = list.indexOf(it);
+  if (at < 0) return;
+  const save = () => { if (isLily) saveLilies(); else store(); };
+  // delete and show the notice at once; the card animates away meanwhile
+  list.splice(at, 1); save();
+  let undone = false;
+  undo = () => { undone = true; list.splice(at, 0, it); save(); render(); comeBack(it); };
+  $('#toastText').textContent = t('Verwijderd');
+  $('#undo').textContent = t('Ongedaan maken');
+  $('#toast').hidden = true; void $('#toast').offsetWidth; $('#toast').hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideToast, 6000);
+  if (card && card.animate && !calm()) {
+    const from = card.style.transform || 'translateX(0px)';
+    card.style.overflow = 'hidden'; card.style.pointerEvents = 'none';
+    // a small wind-up, then it shoots off
+    await card.animate([{transform: from, opacity: 1},
+      {transform: from + ' translateX(14px) rotate(.8deg) scale(1.02)', opacity: 1, offset: .22},
+      {transform: 'translateX(-115%) rotate(-7deg) scale(.9)', opacity: 0}],
+      {duration: 420, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards'}).finished;
+    const [full, none] = sizes(card);
+    await card.animate([{...full, opacity: 0}, {...none, opacity: 0}],
+      {duration: 320, easing: 'cubic-bezier(.34,1.3,.5,1)', fill: 'forwards'}).finished;
+  }
+  if (!undone) render();
+}
+function comeBack(it) {
+  const card = [...document.querySelectorAll('.screen.on .card')].find(c => c.item === it);
+  if (!card || !card.animate || calm()) return;
+  const [full, none] = sizes(card);
+  card.style.overflow = 'hidden';
+  card.animate([{...none, opacity: 0}, {...full, opacity: 0}], {duration: 220, easing: 'ease-out'}).finished.then(() => {
+    card.style.overflow = '';
+    card.animate([{transform: 'translateX(-70%) scale(.92)', opacity: 0},
+      {transform: 'translateX(5%) scale(1.02)', opacity: 1, offset: .6},
+      {transform: 'translateX(-1.5%)', offset: .82},
+      {transform: 'translateX(0)', opacity: 1}], {duration: 520, easing: 'ease-out'});
+  });
+  card.style.opacity = 0;
+  setTimeout(() => card.style.opacity = '', 230);
+}
+function hideToast() { $('#toast').hidden = true; undo = null; clearTimeout(undoTimer); }
+function swipeable(c, done) {
+  let x = 0, y = 0, dx = 0, state = '';
+  c.classList.add('veeg');
+  c.onpointerdown = e => {
+    if (e.target.closest('button, textarea') || c.querySelector('textarea')) return;
+    x = e.clientX; y = e.clientY; dx = 0; state = 'wait';
+  };
+  c.onpointermove = e => {
+    if (!state) return;
+    const mx = e.clientX - x, my = e.clientY - y;
+    if (state === 'wait') {
+      if (Math.abs(my) > 10) state = '';
+      else if (mx < -10) { state = 'drag'; c.setPointerCapture(e.pointerId); c.style.transition = 'none'; }
+      return;
+    }
+    dx = Math.min(0, mx);
+    c.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 60 + 'deg)';
+    c.classList.toggle('bijna', dx < -100);
+  };
+  const end = e => {
+    if (state === 'drag') {
+      c.style.transition = '';
+      if (dx < -100 && e.type === 'pointerup') done();
+      else { c.style.transform = ''; c.classList.remove('bijna'); }
+    }
+    state = '';
+  };
+  c.onpointerup = c.onpointercancel = end;
+}
+// change or remove an entry in the Terugblik
+function editable(c, it, isLily) {
+  const row = el('div','acties');
+  const save = () => {
+    if (isLily) { try { localStorage.setItem('loslaten-lelies', JSON.stringify(lilies)); } catch (e) {} }
+    else store();
+    render();
+  };
+  const button = (name, cls, fn) => { const b = el('button',cls,t(name)); b.type = 'button'; b.onclick = fn; return b; };
+  const start = () => {
+    row.textContent = '';
+    row.append(button('Aanpassen','',() => {
+      const area = el('textarea'); area.value = it.text; area.maxLength = isLily ? 140 : 600;
+      area.setAttribute('aria-label', t('Tekst aanpassen'));
+      c.querySelector('span').replaceWith(area);
+      let cat = it.cat;
+      if (isLily) { const box = el('div','cats'); chips(box, cat, x => cat = x); area.after(box); }
+      c.querySelectorAll(':scope > button').forEach(b => b.hidden = true);
+      row.textContent = '';
+      c.querySelector('.meer').hidden = true;
+      row.append(button('Annuleren','',render), button('Opslaan','bewaar',() => {
+        if (!area.value.trim()) { area.focus(); return; }
+        it.text = area.value.trim();
+        if (isLily && cat && cat !== catOf(it)) { it.cat = cat; place(it); }
+        save();
+      }));
+      area.focus();
+    }), button('Verwijderen','',() => remove(it, isLily, c)));
+  };
+  start();
+  row.hidden = true;
+  const more = el('button','meer','\u22ef'); more.type = 'button';
+  more.setAttribute('aria-label', t('Opties')); more.setAttribute('aria-expanded', false);
+  more.onclick = () => { row.hidden = !row.hidden; more.setAttribute('aria-expanded', !row.hidden); if (row.hidden) render(); };
+  c.append(more, row);
+  c.item = it;
+  swipeable(c, () => remove(it, isLily, c));
+  return c;
+}
+let dueOpen = false, period = 'week';
+const weekdays = () => lang === 'en' ? ['mo','tu','we','th','fr','sa','su'] : ['ma','di','wo','do','vr','za','zo'];
+$('#moodToggle').onclick = () => {
+  const open = $('#moodMore').hidden;
+  $('#moodMore').hidden = !open; $('#moodToggle').setAttribute('aria-expanded', open);
+  if (open) $('#moodMore').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+};
+function drawOverview() {
+  document.querySelectorAll('[data-period]').forEach(b => b.setAttribute('aria-pressed', b.dataset.period === period));
+  const week = period === 'week', base = new Date((week ? selected : key(view)) + 'T12:00');
+  let days;
+  if (week) {
+    base.setDate(base.getDate() - (base.getDay() + 6) % 7);
+    days = Array.from({length: 7}, (_, i) => { const d = new Date(base); d.setDate(d.getDate() + i); return key(d); });
+  } else days = Array.from({length: new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()}, (_, i) => key(new Date(base.getFullYear(), base.getMonth(), i + 1)));
+  const count = {};
+  days.forEach(k => { const m = weatherOf(k); if (m) count[m] = (count[m] || 0) + 1; });
+  const top = Math.max(0, ...Object.values(count)), most = Object.keys(names).filter(m => count[m] === top);
+  const when = week ? t(days.includes(shift(0)) ? 'Deze week' : 'Die week') : base.toLocaleDateString(locale(), {month:'long'}).replace(/^./, c => c.toUpperCase());
+  $('#moodSum').textContent = !top ? t('{x}: nog geen stemming ingevuld.', {x: when})
+    : most.length > 1 ? t('{x}: wisselend.', {x: when}) : t('{x}: vooral {y}.', {x: when, y: t(names[most[0]]).toLowerCase()});
+  const box = $('#moodView'); box.textContent = '';
+  box.className = week ? 'weekrij' : 'balken';
+  if (week) days.forEach((k, i) => {
+    const d = el('div'), m = weatherOf(k);
+    d.append(el('small','', weekdays()[i]), m ? icon(m) : el('i','','·'));
+    d.setAttribute('aria-label', nice(k) + ': ' + t(m ? names[m] : 'niet ingevuld'));
+    box.append(d);
+  });
+  else Object.keys(names).forEach(m => {
+    const row = el('div'), bar = el('b');
+    bar.style.width = (count[m] || 0) / days.length * 100 + '%';
+    const track = el('i'); track.append(bar);
+    row.append(el('span','', t(names[m])), track, el('span','', String(count[m] || 0)));
+    box.append(row);
+  });
+}
+document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { period = b.dataset.period; drawOverview(); });
+placeNew(); saveLilies();
+function render() {
+  drawGarden();
+  if ($('#app').dataset.screen === 'collection') drawCollection();
+  const due = $('#due'); due.textContent = '';
+  const ready = items.filter(i => i.state === 'open' && i.due <= shift(0));
+  if (ready.length) {
+    const pill = el('button','line', t('{n} geparkeerd: bekijk', {n: ready.length})), c = card(ready[0]);
+    pill.setAttribute('aria-expanded', dueOpen); c.hidden = !dueOpen;
+    pill.onclick = () => { dueOpen = !dueOpen; render(); };
+    due.append(pill, c);
+  }
+
+  const y = view.getFullYear(), m = view.getMonth(), cal = $('#cal');
+  $('#monthName').textContent = view.toLocaleDateString(locale(), {month:'long', year:'numeric'});
+  cal.textContent = '';
+  weekdays().forEach(d => cal.append(el('small','',d)));
+  for (let i = 0; i < (new Date(y,m,1).getDay()+6)%7; i++) cal.append(el('i'));
+  for (let d = 1; d <= new Date(y,m+1,0).getDate(); d++) {
+    const k = key(new Date(y,m,d)), n = items.filter(i => i.date === k).length + allLilies().filter(l => l.date === k).length;
+    const b = el('button', [n ? 'has' : '', k === selected ? 'sel' : '', k === shift(0) ? 'today' : ''].join(' '), String(d));
+    const sky = weatherOf(k);
+    if (sky) b.append(icon(sky));
+    b.setAttribute('aria-label', t('{x}, {n} gedachten', {x: nice(k), n}) + (sky ? ', ' + t(names[sky]) : ''));
+    b.onclick = () => { selected = k; render(); };
+    cal.append(b);
+  }
+  drawOverview();
+  const prefix = key(view).slice(0,7);
+  const month = items.filter(i => i.date.startsWith(prefix)), gone = month.filter(i => i.state === 'los').length;
+  const grown = lilyGroups().filter(g => g.entries.some(l => l.date.startsWith(prefix))).slice(-spots.length);
+  const blooms = grown.length, stages = grown.map(g => g.cat + g.nr + ':' + g.stage);
+  const lagune = $('#app').dataset.theme === 'lagune';
+  if (gone + '/' + stages + lagune + lang !== pondCount) {
+    pondCount = gone + '/' + stages + lagune + lang;
+    let fish = '';
+    for (let i = 0; i < Math.min(gone, 9); i++) {
+      const c = i % 2 ? '#ffb01f' : '#ff6a00';
+      if (lagune) fish += '<g class="mini">' + $('#turtleArt').innerHTML.replace(/ id="[^"]*"/g, '') + '</g>';
+      else fish += '<g class="mini" fill="' + c + '"><path class="mt" opacity=".8" d="M-8-80C0-130-45-150-30-220C-5-185 10-190 40-215C35-150 0-130 8-80Z"/><path class="ml" opacity=".75" d="M-14 64C-60 60-85 30-80-10C-62 18-45 20-14 20Z"/><path class="mr" opacity=".75" d="M14 64C60 60 85 30 80-10C62 18 45 20 14 20Z"/><path d="M0 144C34 144 46 112 43 68C40 18 12-40 6-90H-6C-12-40-40 18-43 68C-46 112-34 144 0 144Z"/></g>';
+    }
+    $('#pond').innerHTML = '<path d="M0 0H100C60 60 100 120 0 170Z" fill="#075a68" opacity=".4"/><path d="M210 60C140 100 180 180 90 210H210Z" fill="#6bffa8" opacity=".3"/><text x="105" y="142" text-anchor="middle" font-size="108" fill="#fff" opacity=".3">' + gone + '</text>' + fish + spots.slice(0, blooms).map(([x, y, z], n) => '<g class="tik" role="button" tabindex="0" aria-label="' + t('Bekijk lelie {x}', {x: lilyName(grown[n])}) + '" data-cat="' + grown[n].cat + '" data-nr="' + grown[n].nr + '" transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + lilyArt(grown[n].stage).replace('class="float"', 'class="float" style="animation-delay:-' + (x % 7) + 's"') + '</g>').join('');
+  }
+  $('#pond').setAttribute('aria-label', t('{n} keer losgelaten en {m} lelies deze maand', {n: gone, m: blooms}));
+  $('#sum').textContent = t(blooms === 1 ? '{n} keer losgelaten, {m} waterlelie deze maand' : '{n} keer losgelaten, {m} waterlelies deze maand', {n: gone, m: blooms});
+
+  const day = $('#day'); day.textContent = '';
+  day.append(el('p','',nice(selected)));
+  if (selected <= shift(0)) {
+    const row = el('div','dayweer'), group = el('div','weather');
+    row.append(el('span','', weatherOf(selected) ? t('In je hoofd: {x}', {x: t(names[weatherOf(selected)]).toLowerCase()}) : t('Hoe was je hoofd?')), group);
+    Object.keys(names).forEach(kind => {
+      const b = el('button'); b.append(icon(kind));
+      b.setAttribute('aria-label', t(names[kind]));
+      b.setAttribute('aria-pressed', weatherOf(selected) === kind);
+      b.onclick = () => { setDay(selected, kind); if (selected === shift(0)) paint(kind); render(); };
+      group.append(b);
+    });
+    day.append(row);
+  }
+  const found = items.filter(i => i.date === selected);
+  found.forEach(i => day.append(editable(card(i, true), i, false)));
+  const flowers = allLilies().filter(l => l.date === selected);
+  flowers.forEach(l => {
+    const c = el('div','card');
+    c.append(el('div','tag',t(catOf(l)) + ', ' + t(stageName[groupOf(l).stage]) + (l.demo ? t(' (voorbeeld)') : '')), el('span','',l.text));
+    day.append(editable(c, l, true));
+  });
+  if (!found.length && !flowers.length) day.append(el('p','',t('Niets op deze dag.')));
+  if (!items.length && !allLilies().length) {
+    const b = el('button','line',t('Vul met voorbeelden'));
+    b.onclick = () => {
+      items = [[1,'Ik ben bang dat de presentatie niet goed ging','los'],[1,'Huisbaas mailen over de verwarming','open'],[3,'Te veel op mijn bord deze week','los'],[6,'Tandarts bellen','klaar']]
+        .map(([n,text,state]) => ({text: t(text), state, date: shift(-n), due: shift(1-n), demo: true}));
+      demoLilies = [[1,'Lekker gewandeld'],[3,'Lekker gewandeld'],[6,'Lekker gewandeld'],[1,'Een vriendin gebeld'],[5,'Een vriendin gebeld'],[3,'Goed geslapen']].map(([n,text]) => ({text: t(text), cat: {'Lekker gewandeld':'Buiten','Een vriendin gebeld':'Mensen'}[text] || 'Rust', date: shift(-n), demo: true}));
+      placeNew();
+      demoWx = {[shift(-1)]:'regen', [shift(-3)]:'bewolkt', [shift(-6)]:'zon'};
+      selected = shift(-1); view = new Date(selected+'T12:00'); render();
+    };
+    day.append(b);
+  }
+}
+let back = 0;
+function go(id, returning) {
+  if (id === 'collection') {
+    const here = $('#app').dataset.screen;
+    $('#terug').style.visibility = here === 'history' ? 'visible' : 'hidden';
+    back = $('#history').scrollTop;
+  }
+  document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('on', s.id === id); s.scrollTop = 0; });
+  $('#app').dataset.screen = id;
+  $('#hint').textContent = '';
+  if (id === 'goed') { $('#goedDate').max = $('#goedDate').value = shift(0); $('#goedArea').value = ''; $('#goedHint').textContent = '';
+    goedCat = ''; chips($('#goedCats'), '', c => goedCat = c);
+  }
+  if (id === 'write') { showWhen(false); $('#date').max = $('#date').value = shift(0); }
+  if (id === 'history' && !returning) { view = new Date(); selected = shift(0); }
+  render();
+  if (returning) $('#' + id).scrollTop = back;
+}
+$('#terug').onclick = () => go('history', true);
+function add(state, due = shift(1)) {
+  const text = $('#text').value.trim();
+  if (!text) { $('#hint').textContent = t('Typ eerst iets.'); $('#text').focus(); return; }
+  const picked = $('#date').value;
+  lastDate = picked && picked <= shift(0) ? picked : shift(0);
+  items.push({text, state, date: lastDate, due}); store();
+  $('#text').value = '';
+  return text;
+}
+function finish(title, vars) {
+  $('#doneTitle').textContent = t(title, vars);
+  go('done');
+}
+$('#nudge').onclick = () => { go('goed'); $('#goedDate').value = lastDate; };
+function sink(text, after) {
+  const box = $('#words'), words = text.split(/\s+/).slice(0, 24);
+  box.textContent = '';
+  const f = tempo === 'kort' ? .4 : 1;
+  const orb = el('div','',text); orb.id = 'orb'; orb.style.animationDuration = 1.8 * f + 's'; box.append(orb);
+  [1.3, 1.8, 2.4].forEach(d => { const w = el('div','wave'); w.style.animationDelay = d * f + 's'; w.style.animationDuration = 2.6 * f + 's'; box.append(w); });
+  words.forEach((word, i) => {
+    const w = el('span','word',word), a = i * 2.4;
+    w.style.setProperty('--x', Math.cos(a) * (60 + i % 4 * 20) + 'px');
+    w.style.setProperty('--y', Math.sin(a) * (90 + i % 3 * 40) + 'px');
+    w.style.setProperty('--r', (i % 2 ? 18 : -18) + 'deg');
+    w.style.animationDelay = (1.3 + i * .07) * f + 's';
+    w.style.animationDuration = 3 * f + 's';
+    box.append(w);
+  });
+  go('sink');
+  [0, .12, .3].forEach(d => blip(1.3 * f + d));
+  setTimeout(() => { box.textContent = ''; after(); }, (4500 + words.length * 70) * f);
+}
+$('#release').onclick = () => {
+  const text = add('los'); if (text) sink(text, () => finish('Het is losgelaten'));
+};
+function showWhen(on) { $('#hoelaat').hidden = true; $('#wanneer').hidden = !on; $('#keep').hidden = on; $('#keep').setAttribute('aria-expanded', on); }
+$('#keep').onclick = () => {
+  if (!$('#text').value.trim()) { add('open'); return; }
+  showWhen(true); $('#straks').focus();
+};
+const clock = (d = new Date()) => String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+$('#straks').onclick = () => {
+  const soon = new Date(Date.now() + 36e5);
+  $('#tijd').value = soon.getDate() === new Date().getDate() ? clock(soon) : '23:59';
+  $('#wanneer').hidden = true; $('#hoelaat').hidden = false; $('#tijd').focus();
+};
+$('#zet').onclick = () => {
+  const at = $('#tijd').value;
+  if (!at || at <= clock()) { $('#hint').textContent = t('Kies een tijd later vandaag.'); return; }
+  if (!add('open', shift(0))) return;
+  items[items.length - 1].time = at; store(); render();
+  finish('Geparkeerd tot {x}', {x: at});
+};
+// a short notice at the chosen time (only while the app is open)
+let noticeTimer = 0;
+function remind() {
+  const screen = $('#app').dataset.screen;
+  if (document.hidden || !$('#laden').classList.contains('weg') || !['home','history','collection','done'].includes(screen)) return;
+  const it = items.find(i => i.state === 'open' && i.time && !i.told && (i.due < shift(0) || i.due === shift(0) && i.time <= clock()));
+  if (!it) return;
+  it.told = true; store();
+  $('#noticeTitle').textContent = t('Het is tijd');
+  $('#noticeText').textContent = it.text;
+  $('#notice').hidden = false;
+  blip(); blip(.18);
+  clearTimeout(noticeTimer); noticeTimer = setTimeout(() => $('#notice').hidden = true, 8000);
+}
+$('#noticeOpen').onclick = () => { $('#notice').hidden = true; dueOpen = true; go('home'); };
+setInterval(remind, 5000);
+$('#morgen').onclick = () => { if (add('open')) finish('Geparkeerd tot morgen'); };
+$('#homeLily').innerHTML = lily;
+$('#goedSave').onclick = () => {
+  const text = $('#goedArea').value.trim(), picked = $('#goedDate').value;
+  if (!text) { $('#goedHint').textContent = t('Typ eerst iets.'); $('#goedArea').focus(); return; }
+  if (!goedCat) { $('#goedHint').textContent = t('Kies waar het bij hoort.'); return; }
+  const entry = {text, cat: goedCat, date: picked && picked <= shift(0) ? picked : shift(0)};
+  lilies.push(entry); place(entry); saveLilies();
+  const g = groupOf(entry), n = g.entries.length;
+  $('#bigLily').innerHTML = lilyArt(g.stage);
+  $('#groei').textContent = t(n === 1 ? (g.nr > 1 ? '{x}: je begint een nieuwe lelie. Nog twee keer en hij bloeit.' : '{x}: een nieuw blad. Nog twee keer en hij bloeit.')
+    : n === 2 ? '{x}: er komt een knopje. Nog één keer en je lelie bloeit.' : '{x}: je lelie staat in volle bloei!', {x: t(goedCat)});
+  shown = {cat: goedCat, nr: g.nr};
+  go('bloomed');
+};
+let tempo = 'rustig';
+try { if (localStorage.getItem('loslaten-tempo') === 'kort') tempo = 'kort'; } catch (e) {}
+const showTempo = () => document.querySelectorAll('[data-tempo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tempo === tempo));
+document.querySelectorAll('[data-tempo]').forEach(b => b.onclick = () => {
+  tempo = b.dataset.tempo; showTempo();
+  try { localStorage.setItem('loslaten-tempo', tempo); } catch (e) {}
+});
+// while a panel is open, the screen behind it cannot be used
+function panel(id) {
+  ['info','menu'].forEach(x => $('#' + x).hidden = x !== id);
+  document.querySelectorAll('.screen').forEach(x => x.inert = !!id);
+  $('#garden').toggleAttribute('inert', !!id);
+  if (id) $('#' + id + ' .main').focus();
+}
+$('#instel').onclick = () => { showTempo(); showSound(); askWipe(false); panel('menu'); };
+$('#undo').onclick = () => { if (undo) undo(); hideToast(); };
+function askWipe(on) { $('#wisVraag').hidden = !on; $('#wis').hidden = on; }
+$('#wis').onclick = () => { askWipe(true); $('#wisNee').focus(); };
+$('#wisNee').onclick = () => askWipe(false);
+$('#wisJa').onclick = () => {
+  items = []; lilies = []; demoLilies = []; wx = {}; demoWx = {};
+  ['loslaten2','loslaten-lelies','loslaten-dagen','loslaten-weer'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  $('#text').value = ''; $('#goedArea').value = '';
+  hideToast(); paint('zon'); render(); askWipe(false);
+  $('#wis').textContent = t('Alles is gewist');
+  setTimeout(() => $('#wis').textContent = t('Alles wissen'), 2500);
+};
+// water and rain are generated here, so the file needs no audio
+let sound = false, audio = null;
+soundReady = true;
+try { sound = localStorage.getItem('loslaten-geluid') === 'aan'; } catch (e) {}
+function startAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  const ac = new Ctx(), noise = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const layer = (type, freq) => {
+    const src = ac.createBufferSource(), filter = ac.createBiquadFilter(), gain = ac.createGain();
+    src.buffer = noise; src.loop = true; filter.type = type; filter.frequency.value = freq; gain.gain.value = 0;
+    src.connect(filter).connect(gain).connect(ac.destination); src.start();
+    return {filter, gain};
+  };
+  const water = layer('lowpass', 420), rain = layer('highpass', 2500);
+  const swell = ac.createOscillator(), depth = ac.createGain();
+  swell.frequency.value = .13; depth.gain.value = 170;
+  swell.connect(depth).connect(water.filter.frequency); swell.start();
+  return {ac, water, rain};
+}
+function blip(delay = 0) {
+  if (!sound || !audio) return;
+  const {ac} = audio, o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + delay, f = 300 + Math.random() * 500;
+  o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * 2, at + .09);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.06, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .12);
+  o.connect(g).connect(ac.destination); o.start(at); o.stop(at + .13);
+}
+function mix() {
+  if (!audio) return;
+  const now = audio.ac.currentTime, raining = $('#app').dataset.weather === 'regen';
+  audio.water.gain.gain.setTargetAtTime(sound ? .12 : 0, now, .5);
+  audio.rain.gain.gain.setTargetAtTime(sound && raining ? .07 : 0, now, .8);
+}
+// browsers only allow sound after a tap
+function wake() {
+  if (!sound) return;
+  audio = audio || startAudio();
+  if (audio && audio.ac.state === 'suspended') audio.ac.resume();
+  mix();
+}
+document.addEventListener('pointerdown', wake);
+document.addEventListener('keydown', wake);
+setInterval(() => { if (!document.hidden && Math.random() < .35) blip(); }, 1800);
+document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.ac.suspend() : sound && audio.ac.resume(); });
+const showSound = () => document.querySelectorAll('[data-geluid]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.geluid === 'aan') === sound));
+document.querySelectorAll('[data-geluid]').forEach(b => b.onclick = () => {
+  sound = b.dataset.geluid === 'aan'; showSound();
+  try { localStorage.setItem('loslaten-geluid', b.dataset.geluid); } catch (e) {}
+  wake(); mix(); blip(.2);
+});
+$('#menuKlaar').onclick = () => { panel(); $('#instel').focus(); };
+$('#uitlegWeer').onclick = () => panel('info');
+$('#infoKlaar').onclick = () => { panel(); try { localStorage.setItem('loslaten-intro', 'gezien'); } catch (e) {} };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') panel(); });
+$('#laadLelie').innerHTML = lilyArt(3);
+setTimeout(() => {
+  $('#laden').classList.add('weg');
+  let seen = false;
+  try { seen = localStorage.getItem('loslaten-intro') === 'gezien'; } catch (e) {}
+  if (!seen) panel('info');
+}, 1600);
+$('#prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()-1, 1); render(); };
+$('#next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()+1, 1); render(); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'collection') shown = {cat:'', nr:0}; go(b.dataset.go); });
+render();
+
+function paint(kind) {
+  $('#app').dataset.weather = kind;
+  $('#meaning').textContent = t(meaning[kind]);
+  if (soundReady) mix();
+  document.querySelectorAll('#home [data-weather]').forEach(b => b.setAttribute('aria-pressed', b.dataset.weather === kind));
+  try { localStorage.setItem('loslaten-weer', kind); } catch (e) {}
+}
+document.querySelectorAll('#home [data-weather]').forEach(b => b.onclick = () => { paint(b.dataset.weather); setDay(shift(0), b.dataset.weather); render(); });
+let chosen = 'zon';
+try { chosen = wx[shift(0)] || localStorage.getItem('loslaten-weer') || 'zon'; } catch (e) {}
+paint(names[chosen] ? chosen : 'zon');
+
+function theme(name) {
+  $('#app').dataset.theme = name;
+  document.querySelectorAll('[data-thema]').forEach(b => b.setAttribute('aria-pressed', b.dataset.thema === name));
+  $('#dier').textContent = t(name === 'lagune' ? 'Schildpad' : 'Visje');
+  try { localStorage.setItem('loslaten-thema', name); } catch (e) {}
+  render();
+}
+document.querySelectorAll('[data-thema]').forEach(b => b.onclick = () => theme(b.dataset.thema));
+let look = 'vijver';
+try { look = localStorage.getItem('loslaten-thema') || 'vijver'; } catch (e) {}
+
+const fishEl = $('#swim'), app = $('#app');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let glide = 0, beat = 0, last = 0;
+const sky = $('#rain'), ctx = sky.getContext('2d');
+const drop = born => ({x: Math.random(), y: Math.random(), born, life: 900 + Math.random() * 700, size: 8 + Math.random() * 20});
+let wasRaining = false;
+const drops = Array.from({length: 45}, () => drop(-Math.random() * 1600));
+function drawRain(ms) {
+  const raining = app.dataset.weather === 'regen';
+  if (raining && !wasRaining && !still) drops.forEach((d, i) => drops[i] = drop(ms + Math.pow(Math.random(), .6) * 3500));
+  wasRaining = raining;
+  const w = app.clientWidth, h = app.clientHeight, dpr = devicePixelRatio || 1;
+  if (sky.width !== Math.round(w * dpr) || sky.height !== Math.round(h * dpr)) { sky.width = w * dpr; sky.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  drops.forEach((d, i) => {
+    let age = still ? 500 : ms - d.born;
+    if (age > d.life) { if (!raining) return; d = drops[i] = drop(ms + Math.random() * 300); age = ms - d.born; }
+    const x = d.x * w, y = d.y * h;
+    if (age < 0) return;
+    if (age < 180) {
+      // the drop falls towards the surface: a short streak that closes in
+      const left = 1 - age / 180;
+      ctx.strokeStyle = 'rgba(225,250,255,.7)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x + left * 16, y - left * 40); ctx.lineTo(x + left * 11, y - left * 27); ctx.stroke();
+      return;
+    }
+    const k = (age - 180) / (d.life - 180);
+    [0, .22].forEach(lag => {
+      const q = k - lag;
+      if (q <= 0) return;
+      ctx.strokeStyle = 'rgba(225,250,255,' + (1 - k) * (lag ? .35 : .65) + ')'; ctx.lineWidth = 1.4 * (1 - k) + .4;
+      ctx.beginPath(); ctx.arc(x, y, 1 + d.size * Math.sqrt(q), 0, 7); ctx.stroke();
+    });
+    if (k < .25) {
+      ctx.fillStyle = 'rgba(240,255,255,' + (1 - k * 4) + ')';
+      for (let j = 0; j < 4; j++) {
+        const a = j * 1.57 + i;
+        ctx.beginPath(); ctx.arc(x + Math.cos(a) * k * 36, y + Math.sin(a) * k * 36, 1.3, 0, 7); ctx.fill();
+      }
+    }
+  });
+}
+function swim(ms) {
+  const dt = Math.min((ms - last) / 1000, .05); last = ms;
+  // glide and push: speed varies, and the fins beat faster during a push
+  const push = still ? 0 : (Math.sin(ms / 1000 * .9) + 1) / 2;
+  glide += still ? 0 : dt * (.28 + push * .42);
+  beat += still ? 0 : dt * (1.6 + push * 2.2);
+  const w = app.clientWidth, h = app.clientHeight;
+  const at = u => [w * (.5 + .2 * Math.cos(u * .22) + .04 * Math.sin(u * .57)), h * (.31 + .095 * Math.sin(u * .22) + .02 * Math.sin(u * .49))];
+  const [x, y] = at(glide), [nx, ny] = at(glide + .05);
+  const angle = Math.atan2(ny - y, nx - x) * 180 / Math.PI - 90 + Math.sin(beat) * 3;
+  fishEl.style.transform = 'translate(' + (x - 90) + 'px,' + (y - 160) + 'px) rotate(' + angle + 'deg) scale(.8)';
+  const turn = (id, deg, px, py) => $('#' + id).setAttribute('transform', 'rotate(' + deg + ' ' + px + ' ' + py + ')');
+  const paddle = Math.sin(beat) * (8 + push * 10), small = Math.sin(beat - 1) * (6 + push * 6);
+  turn('tail', Math.sin(beat - 1.6) * (7 + push * 8), 0, -90);
+  turn('pl', paddle * .8, -28, 42); turn('pr', -paddle * .8, 28, 42);
+  turn('rl', small, -14, -40); turn('rr', -small, 14, -40);
+  turn('tl', paddle, -32, 18); turn('tr', -paddle, 32, 18);
+  turn('bl', small, -22, -52); turn('br', -small, 22, -52);
+  const s = still ? 0 : ms / 1000;
+  const fa = s * .12;
+  $('#far').setAttribute('transform', 'translate(' + (95 + 55 * Math.cos(fa)) + ' ' + (180 + 45 * Math.sin(fa)) + ') rotate(' + (Math.atan2(45 * Math.cos(fa), -55 * Math.sin(fa)) * 180 / Math.PI - 90) + ') scale(.28)');
+  const slow = Math.sin(s * 2);
+  turn('farTail', slow * 10, 0, -90);
+  turn('far-pl', slow * 8, -28, 42); turn('far-pr', -slow * 8, 28, 42);
+  turn('far-rl', slow * 5, -14, -40); turn('far-rr', -slow * 5, 14, -40);
+  if (app.dataset.screen === 'history') document.querySelectorAll('#pond .mini').forEach((f, i) => {
+    // each fish has its own lane, pace and rhythm
+    const a = i * 2.2 + s * (.22 + i % 3 * .07) + Math.sin(s * .7 + i * 2) * .35;
+    const r = 46 + i % 3 * 17 + Math.sin(s * .5 + i) * 7;
+    const wag = Math.sin(s * (4 + i % 3) + i);
+    f.setAttribute('transform', 'translate(' + (105 + r * Math.cos(a)) + ' ' + (105 + r * Math.sin(a)) + ') rotate(' + (a * 180 / Math.PI + wag * 5) + ') scale(.14)');
+    f.querySelector('.mt')?.setAttribute('transform', 'rotate(' + -wag * 20 + ' 0 -80)');
+    f.querySelector('.ml').setAttribute('transform', 'rotate(' + wag * 12 + ' -28 42)');
+    f.querySelector('.mr').setAttribute('transform', 'rotate(' + -wag * 12 + ' 28 42)');
+  });
+  drawRain(ms);
+  if (!still) requestAnimationFrame(swim);
+}
+document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => setLang(b.dataset.taal));
+function setLang(next) {
+  lang = next;
+  try { localStorage.setItem('loslaten-taal', lang); } catch (e) {}
+  document.querySelectorAll('[data-taal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taal === lang));
+  translate();
+  paint($('#app').dataset.weather);
+  theme($('#app').dataset.theme);
+}
+theme(look);
+setLang(lang);
+requestAnimationFrame(swim);
+if (still) document.addEventListener('click', () => requestAnimationFrame(swim));
+</script>
+</body>
+</html>
